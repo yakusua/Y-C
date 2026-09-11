@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.OrderRoutesTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-08-31T17:34:25.531Z" hostname="CAMILO" time="1.087">
+  <properties/>
+  <testcase name="testDeleteOrder" classname="com.example.OrderRoutesTest" time="0.945"/>
+  <testcase name="testPostOrder" classname="com.example.OrderRoutesTest" time="0.067"/>
+  <testcase name="testDeleteOrderInvalidId" classname="com.example.OrderRoutesTest" time="0.011"/>
+  <testcase name="testGetAllOrders" classname="com.example.OrderRoutesTest" time="0.035"/>
+  <testcase name="testGetOrderByIdNotFound" classname="com.example.OrderRoutesTest" time="0.013"/>
+  <testcase name="testGetOrderByIdFound" classname="com.example.OrderRoutesTest" time="0.012"/>
+  <system-out><![CDATA[2026-08-31 12:34:26.297 [DefaultDispatcher-worker-2 @call-context#3] INFO  io.ktor.test - No ktor.deployment.watch patterns specified, automatic reload is not active.
+2026-08-31 12:34:26.394 [DefaultDispatcher-worker-2 @call-context#3] INFO  io.ktor.test - Application started in 0.108 seconds.
+2026-08-31 12:34:26.396 [DefaultDispatcher-worker-1 @coroutine#8] INFO  io.ktor.test - Responding at http://localhost:80
+2026-08-31 12:34:26.396 [DefaultDispatcher-worker-1 @coroutine#8] INFO  io.ktor.test - Responding at https://localhost:443
+2026-08-31 12:34:26.522 [DefaultDispatcher-worker-4 @call-context#15] INFO  io.ktor.test - No ktor.deployment.watch patterns specified, automatic reload is not active.
+2026-08-31 12:34:26.526 [DefaultDispatcher-worker-4 @call-context#15] INFO  io.ktor.test - Application started in 0.004 seconds.
+2026-08-31 12:34:26.526 [DefaultDispatcher-worker-2 @coroutine#20] INFO  io.ktor.test - Responding at http://localhost:80
+2026-08-31 12:34:26.526 [DefaultDispatcher-worker-2 @coroutine#20] INFO  io.ktor.test - Responding at https://localhost:443
+2026-08-31 12:34:26.553 [DefaultDispatcher-worker-1 @call-context#27] INFO  io.ktor.test - No ktor.deployment.watch patterns specified, automatic reload is not active.
+2026-08-31 12:34:26.556 [DefaultDispatcher-worker-1 @call-context#27] INFO  io.ktor.test - Application started in 0.003 seconds.
+2026-08-31 12:34:26.556 [DefaultDispatcher-worker-4 @coroutine#32] INFO  io.ktor.test - Responding at http://localhost:80
+2026-08-31 12:34:26.556 [DefaultDispatcher-worker-4 @coroutine#32] INFO  io.ktor.test - Responding at https://localhost:443
+2026-08-31 12:34:26.565 [DefaultDispatcher-worker-8 @call-context#39] INFO  io.ktor.test - No ktor.deployment.watch patterns specified, automatic reload is not active.
+2026-08-31 12:34:26.568 [DefaultDispatcher-worker-8 @call-context#39] INFO  io.ktor.test - Application started in 0.004 seconds.
+2026-08-31 12:34:26.568 [DefaultDispatcher-worker-7 @coroutine#44] INFO  io.ktor.test - Responding at http://localhost:80
+2026-08-31 12:34:26.568 [DefaultDispatcher-worker-7 @coroutine#44] INFO  io.ktor.test - Responding at https://localhost:443
+2026-08-31 12:34:26.600 [DefaultDispatcher-worker-3 @call-context#54] INFO  io.ktor.test - No ktor.deployment.watch patterns specified, automatic reload is not active.
+2026-08-31 12:34:26.603 [DefaultDispatcher-worker-3 @call-context#54] INFO  io.ktor.test - Application started in 0.003 seconds.
+2026-08-31 12:34:26.603 [DefaultDispatcher-worker-8 @coroutine#59] INFO  io.ktor.test - Responding at http://localhost:80
+2026-08-31 12:34:26.603 [DefaultDispatcher-worker-8 @coroutine#59] INFO  io.ktor.test - Responding at https://localhost:443
+2026-08-31 12:34:26.612 [DefaultDispatcher-worker-9 @call-context#66] INFO  io.ktor.test - No ktor.deployment.watch patterns specified, automatic reload is not active.
+2026-08-31 12:34:26.614 [DefaultDispatcher-worker-9 @call-context#66] INFO  io.ktor.test - Application started in 0.003 seconds.
+2026-08-31 12:34:26.615 [DefaultDispatcher-worker-10 @coroutine#71] INFO  io.ktor.test - Responding at http://localhost:80
+2026-08-31 12:34:26.615 [DefaultDispatcher-worker-10 @coroutine#71] INFO  io.ktor.test - Responding at https://localhost:443
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

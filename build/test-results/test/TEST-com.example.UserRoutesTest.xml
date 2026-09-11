@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.UserRoutesTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-08-31T17:34:26.683Z" hostname="CAMILO" time="0.079">
+  <properties/>
+  <testcase name="testGetAllUsers" classname="com.example.UserRoutesTest" time="0.013"/>
+  <testcase name="testGetUserByMailFound" classname="com.example.UserRoutesTest" time="0.038"/>
+  <testcase name="testGetUserByMailNotFound" classname="com.example.UserRoutesTest" time="0.008"/>
+  <testcase name="testDeleteUserFound" classname="com.example.UserRoutesTest" time="0.009"/>
+  <testcase name="testPostUser" classname="com.example.UserRoutesTest" time="0.011"/>
+  <system-out><![CDATA[2026-08-31 12:34:26.689 [DefaultDispatcher-worker-2 @call-context#147] INFO  io.ktor.test - No ktor.deployment.watch patterns specified, automatic reload is not active.
+2026-08-31 12:34:26.691 [DefaultDispatcher-worker-2 @call-context#147] INFO  io.ktor.test - Application started in 0.003 seconds.
+2026-08-31 12:34:26.691 [DefaultDispatcher-worker-7 @coroutine#152] INFO  io.ktor.test - Responding at http://localhost:80
+2026-08-31 12:34:26.691 [DefaultDispatcher-worker-7 @coroutine#152] INFO  io.ktor.test - Responding at https://localhost:443
+2026-08-31 12:34:26.701 [DefaultDispatcher-worker-3 @call-context#162] INFO  io.ktor.test - No ktor.deployment.watch patterns specified, automatic reload is not active.
+2026-08-31 12:34:26.704 [DefaultDispatcher-worker-3 @call-context#162] INFO  io.ktor.test - Application started in 0.003 seconds.
+2026-08-31 12:34:26.704 [DefaultDispatcher-worker-9 @coroutine#167] INFO  io.ktor.test - Responding at http://localhost:80
+2026-08-31 12:34:26.704 [DefaultDispatcher-worker-9 @coroutine#167] INFO  io.ktor.test - Responding at https://localhost:443
+2026-08-31 12:34:26.739 [DefaultDispatcher-worker-3 @call-context#177] INFO  io.ktor.test - No ktor.deployment.watch patterns specified, automatic reload is not active.
+2026-08-31 12:34:26.741 [DefaultDispatcher-worker-3 @call-context#177] INFO  io.ktor.test - Application started in 0.002 seconds.
+2026-08-31 12:34:26.741 [DefaultDispatcher-worker-8 @coroutine#182] INFO  io.ktor.test - Responding at http://localhost:80
+2026-08-31 12:34:26.741 [DefaultDispatcher-worker-8 @coroutine#182] INFO  io.ktor.test - Responding at https://localhost:443
+2026-08-31 12:34:26.748 [DefaultDispatcher-worker-8 @call-context#189] INFO  io.ktor.test - No ktor.deployment.watch patterns specified, automatic reload is not active.
+2026-08-31 12:34:26.750 [DefaultDispatcher-worker-8 @call-context#189] INFO  io.ktor.test - Application started in 0.003 seconds.
+2026-08-31 12:34:26.750 [DefaultDispatcher-worker-4 @coroutine#194] INFO  io.ktor.test - Responding at http://localhost:80
+2026-08-31 12:34:26.750 [DefaultDispatcher-worker-4 @coroutine#194] INFO  io.ktor.test - Responding at https://localhost:443
+2026-08-31 12:34:26.756 [DefaultDispatcher-worker-2 @call-context#201] INFO  io.ktor.test - No ktor.deployment.watch patterns specified, automatic reload is not active.
+2026-08-31 12:34:26.758 [DefaultDispatcher-worker-2 @call-context#201] INFO  io.ktor.test - Application started in 0.002 seconds.
+2026-08-31 12:34:26.758 [DefaultDispatcher-worker-10 @coroutine#206] INFO  io.ktor.test - Responding at http://localhost:80
+2026-08-31 12:34:26.758 [DefaultDispatcher-worker-10 @coroutine#206] INFO  io.ktor.test - Responding at https://localhost:443
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

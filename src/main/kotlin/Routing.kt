@@ -1,0 +1,28 @@
+package com.example
+
+import com.example.repository.OrderRepository
+import com.example.repository.ProductsRepository
+import com.example.repository.UserRepository
+import com.example.routes.ordersRoutes
+import com.example.routes.productRoutes
+import com.example.routes.userRoutes
+import io.ktor.server.application.*
+import io.ktor.server.http.content.staticResources
+import io.ktor.server.routing.*
+import io.ktor.server.plugins.di.dependencies
+
+suspend fun Application.configureRouting() {
+    val productsRepository = dependencies.resolve<ProductsRepository>()
+    val usersRepository = dependencies.resolve<UserRepository>()
+    val ordersRepository = dependencies.resolve<OrderRepository>()
+
+    routing {
+        staticResources("/static", "static")
+
+        productRoutes(productsRepository)
+
+        userRoutes(usersRepository)
+
+        ordersRoutes(ordersRepository,usersRepository)
+    }
+}

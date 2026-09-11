@@ -1,0 +1,35 @@
+package com.example.repository
+
+import com.example.db.OrderDAO
+import com.example.db.ProductDAO
+import com.example.model.Order
+import com.example.model.Person
+import com.example.model.Product
+import com.example.model.User
+
+interface ProductsRepository {
+    suspend fun allProducts(): List<Product>
+    suspend fun productById(id: Int): Product?
+    suspend fun productByTitle(title: String): Product?
+    suspend fun addProduct(product: Product): Product?
+    suspend fun removeProduct(id: Int): Boolean
+    suspend fun updateProduct(product: Product): Boolean
+}
+
+interface UserRepository {
+    suspend fun allUsers(): List<User>
+    suspend fun userByMail(mail: String): Person?
+    suspend fun usersByName(name: String): List<Person>?
+    suspend fun addUser(user: Person)
+    suspend fun removeUser(mail: String): Boolean
+    suspend fun updateUser(user: Person): Boolean
+}
+
+interface OrderRepository {
+    suspend fun allOrders(): List<Order>
+    suspend fun orderById(id: Int): Order?
+    suspend fun orderByUser(user: User): List<Order>
+    suspend fun addOrder(order: Order, user: User): Order
+    suspend fun removeOrder(id: Int): Boolean
+    suspend fun updateOrder(order: Order): Boolean
+}

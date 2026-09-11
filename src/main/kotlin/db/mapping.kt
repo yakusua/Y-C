@@ -1,0 +1,150 @@
+package com.example.db
+
+import com.example.model.User
+import org.jetbrains.exposed.v1.core.ReferenceOption
+import org.jetbrains.exposed.v1.core.dao.id.EntityID
+import org.jetbrains.exposed.v1.core.dao.id.IntIdTable
+import org.jetbrains.exposed.v1.dao.IntEntity
+import org.jetbrains.exposed.v1.dao.IntEntityClass
+import org.jetbrains.exposed.v1.javatime.datetime
+
+
+object UsersTable : IntIdTable("users") {
+    val name = varchar("name", 100)
+    val mail = varchar("mail", 150).uniqueIndex()
+    val phoneNumber = varchar("phone_number", 30)
+    val password = varchar("password", 255)
+}
+
+class UserDAO(id: EntityID<Int>) : IntEntity(id) {
+    companion object : IntEntityClass<UserDAO>(UsersTable)
+
+    var name by UsersTable.name
+    var mail by UsersTable.mail
+    var phoneNumber by UsersTable.phoneNumber
+    var password by UsersTable.password
+}
+
+// =======================
+// Tabla Admins
+// =======================
+object AdminsTable : IntIdTable("admins") {
+    val name = varchar("name", 100)
+    val mail = varchar("mail", 150).uniqueIndex()
+    val phoneNumber = varchar("phone_number", 30)
+    val adminId = varchar("admin_id", 50).uniqueIndex()
+    val password = varchar("password", 255)
+}
+
+class AdminDAO(id: EntityID<Int>) : IntEntity(id) {
+    companion object : IntEntityClass<AdminDAO>(AdminsTable)
+
+    var name by AdminsTable.name
+    var mail by AdminsTable.mail
+    var phoneNumber by AdminsTable.phoneNumber
+    var adminId by AdminsTable.adminId
+    var password by AdminsTable.password
+}
+
+// =======================
+// Tabla Products (padre)
+// =======================
+object ProductsTable : IntIdTable("products") {
+    val title = varchar("title", 100)
+    val description = text("description").nullable()
+    val stock = integer("stock").default(0)
+    val price = decimal("price", 10, 2)
+    val type = varchar("type", 50)
+}
+
+class ProductDAO(id: EntityID<Int>) : IntEntity(id) {
+    companion object : IntEntityClass<ProductDAO>(ProductsTable)
+
+    var title by ProductsTable.title
+    var description by ProductsTable.description
+    var stock by ProductsTable.stock
+    var price by ProductsTable.price
+    var type by ProductsTable.type
+}
+
+// =======================
+// Tabla Garments (hija)
+// =======================
+object GarmentsTable : IntIdTable("garments") {
+    val product = reference("product_id", ProductsTable, onDelete = ReferenceOption.CASCADE)
+    val materialTextile = varchar("material_textile", 100)
+}
+
+class GarmentDAO(id: EntityID<Int>) : IntEntity(id) {
+    companion object : IntEntityClass<GarmentDAO>(GarmentsTable)
+
+    var product by ProductDAO referencedOn GarmentsTable.product
+    var materialTextile by GarmentsTable.materialTextile
+}
+
+// =======================
+// Tabla Orders
+// =======================
+object OrdersTable : IntIdTable("orders") {
+    val user = reference("user_id", UsersTable, onDelete = ReferenceOption.CASCADE)
+    val total = decimal("total", 10, 2)
+    val createdAt = datetime("created_at")
+
+}
+
+class OrderDAO(id: EntityID<Int>) : IntEntity(id) {
+    companion object : IntEntityClass<OrderDAO>(OrdersTable)
+
+    var user by UserDAO referencedOn OrdersTable.user
+    var total by OrdersTable.total
+    var createdAt by OrdersTable.createdAt
+}
+
+// =======================
+// Tabla OrderItems
+// =======================
+object OrderItemsTable : IntIdTable("order_items") {
+    val order = reference("order_id", OrdersTable, onDelete = ReferenceOption.CASCADE)
+    val product = reference("product_id", ProductsTable)
+    val quantity = integer("quantity").default(1)
+}
+
+class OrderItemDAO(id: EntityID<Int>) : IntEntity(id) {
+    companion object : IntEntityClass<OrderItemDAO>(OrderItemsTable)
+
+    var order by OrderDAO referencedOn OrderItemsTable.order
+    var product by ProductDAO referencedOn OrderItemsTable.product
+    var quantity by OrderItemsTable.quantity
+}
+
+// =======================
+// Tabla Carts
+// =======================
+object CartsTable : IntIdTable("carts") {
+    val user = reference("user_id", UsersTable, onDelete = ReferenceOption.CASCADE)
+    val createdAt = datetime("created_at")
+}
+
+class CartDAO(id: EntityID<Int>) : IntEntity(id) {
+    companion object : IntEntityClass<CartDAO>(CartsTable)
+
+    var user by UserDAO referencedOn CartsTable.user
+    var createdAt by CartsTable.createdAt
+}
+
+// =======================
+// Tabla CartItems
+// =======================
+object CartItemsTable : IntIdTable("cart_items") {
+    val cart = reference("cart_id", CartsTable, onDelete = ReferenceOption.CASCADE)
+    val product = reference("product_id", ProductsTable)
+    val quantity = integer("quantity").default(1)
+}
+
+class CartItemDAO(id: EntityID<Int>) : IntEntity(id) {
+    companion object : IntEntityClass<CartItemDAO>(CartItemsTable)
+
+    var cart by CartDAO referencedOn CartItemsTable.cart
+    var product by ProductDAO referencedOn CartItemsTable.product
+    var quantity by CartItemsTable.quantity
+}

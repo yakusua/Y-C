@@ -1,0 +1,215 @@
+<html>
+<head>
+    <title>Product Manager Client</title>
+    <script type="application/javascript">
+        function displayAllProducts() {
+            clearProductsTable();
+            fetchAllProducts().then(displayProducts);
+        }
+
+        function displayProduct(id) {
+            fetchProductWithId(id).then(p => {
+                if (p && p.id) {
+                    productDisplay().innerHTML =
+                        `[ID: ${p.id}] <strong>${p.title}</strong> - ${p.description} (Stock: ${p.stock}, Precio: $${p.price}, Material: ${p.material || 'N/A'})`;
+                } else {
+                    productDisplay().innerText = "Producto no encontrado";
+                }
+            });
+        }
+
+        function deleteProduct(id) {
+            deleteProductWithId(id).then(() => {
+                clearProductDisplay();
+                displayAllProducts();
+            });
+        }
+
+        function deleteProductWithId(id) {
+            return sendDELETE(`/products/${id}`);
+        }
+
+        function addNewProduct() {
+            const product = buildProductFromForm();
+            sendPOST("/products", product).then(() => {
+                clearAddProductForm();
+                displayAllProducts();
+            });
+        }
+
+        function buildProductFromForm() {
+            return {
+                id: parseInt(getProductFormValue("newProductId")),
+                title: getProductFormValue("newProductTitle"),
+                description: getProductFormValue("newProductDescription"),
+                stock: parseInt(getProductFormValue("newProductStock")),
+                price: parseFloat(getProductFormValue("newProductPrice")),
+                material: getProductFormValue("newProductMaterial")
+            };
+        }
+
+        function getProductFormValue(controlName) {
+            return document.addProductForm[controlName].value;
+        }
+
+        function clearAddProductForm() {
+            document.addProductForm.reset();
+        }
+
+        function productDisplay() {
+            return document.getElementById("currentProductDisplay");
+        }
+
+        function fetchProductWithId(id) {
+            return sendGET(`/products/${id}`);
+        }
+
+        function fetchAllProducts() {
+            return sendGET("/products");
+        }
+
+        function sendGET(url) {
+            return fetch(
+                url,
+                { headers: { 'Accept': 'application/json' } }
+            ).then(response => {
+                if (response.ok) {
+                    return response.json();
+                }
+                return null;
+            });
+        }
+
+        function sendPOST(url, data) {
+            return fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            }).then(response => {
+                if (!response.ok) {
+                    alert("Error al guardar el producto (posible ID duplicado)");
+                }
+            });
+        }
+
+        function sendDELETE(url) {
+            return fetch(url, {
+                method: "DELETE"
+            });
+        }
+
+        function productsTable() {
+            return document.getElementById("productsTableBody");
+        }
+
+        function clearProductsTable() {
+            productsTable().innerHTML = "";
+        }
+
+        function clearProductDisplay() {
+            productDisplay().innerText = "None";
+        }
+
+        function displayProducts(products) {
+            if (!Array.isArray(products)) return;
+            const tableBody = productsTable();
+            products.forEach(product => {
+                const newRow = productRow(product);
+                tableBody.appendChild(newRow);
+            });
+        }
+
+        function productRow(product) {
+            return tr([
+                td(product.id),
+                td(product.title),
+                td(`$${product.price}`),
+                td(viewLink(product.id)),
+                td(deleteLink(product.id)),
+            ]);
+        }
+
+        function tr(children) {
+            const node = document.createElement("tr");
+            children.forEach(child => node.appendChild(child));
+            return node;
+        }
+
+        function td(content) {
+            const node = document.createElement("td");
+            if (content instanceof Element) {
+                node.appendChild(content);
+            } else {
+                node.appendChild(document.createTextNode(content));
+            }
+            return node;
+        }
+
+        function viewLink(productId) {
+            const node = document.createElement("a");
+            node.setAttribute("href", `javascript:displayProduct(${productId})`);
+            node.appendChild(document.createTextNode("view"));
+            return node;
+        }
+
+        function deleteLink(productId) {
+            const node = document.createElement("a");
+            node.setAttribute("href", `javascript:deleteProduct(${productId})`);
+            node.appendChild(document.createTextNode("delete"));
+            return node;
+        }
+
+    </script>
+</head>
+<body onload="displayAllProducts()">
+<h1>Product Manager Client</h1>
+
+<form action="javascript:displayAllProducts()">
+    <span>View all products</span>
+    <input type="submit" value="Refresh">
+</form>
+
+<form name="addProductForm" action="javascript:addNewProduct()">
+    <span>Create new product:</span><br>
+    <label for="newProductId">ID</label>
+    <input type="number" id="newProductId" name="newProductId" size="5" required>
+
+    <label for="newProductTitle">Title</label>
+    <input type="text" id="newProductTitle" name="newProductTitle" size="15" required>
+
+    <label for="newProductDescription">Description</label>
+    <input type="text" id="newProductDescription" name="newProductDescription" size="20" required>
+
+    <label for="newProductStock">Stock</label>
+    <input type="number" id="newProductStock" name="newProductStock" size="5" required>
+
+    <label for="newProductPrice">Price</label>
+    <input type="number" step="0.1" id="newProductPrice" name="newProductPrice" size="7" required>
+
+    <label for="newProductMaterial">Material</label>
+    <input type="text" id="newProductMaterial" name="newProductMaterial" size="10" required>
+
+    <input type="submit" value="Add">
+</form>
+
+<hr>
+<div>
+    Current selected product: <em id="currentProductDisplay">None</em>
+</div>
+<hr>
+
+<table border="1">
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>Title</th>
+        <th>Price</th>
+        <th></th>
+        <th></th>
+    </tr>
+    </thead>
+    <tbody id="productsTableBody">
+    </tbody>
+</table>
+</body>
+</html>
