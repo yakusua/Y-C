@@ -1,5 +1,7 @@
 package com.example.routes
 
+import com.example.AuthService
+import com.example.model.RegisterRequest
 import com.example.model.User
 import com.example.model.toResponse
 import com.example.repository.UserRepository
@@ -45,7 +47,7 @@ fun Route.userRoutes(usersRepository: UserRepository) {
                 if (user == null) {
                     call.respond(HttpStatusCode.NotFound)
                 } else {
-                    call.respond(user)
+                    call.respond(user.toResponse())
                 }
             }
 
@@ -55,8 +57,16 @@ fun Route.userRoutes(usersRepository: UserRepository) {
                         call.respond(HttpStatusCode.Forbidden, mapOf("error" to "Not allowed"))
                         return@post
                     }
-                    val user = call.receive<User>()
-                    usersRepository.addUser(user)
+                    val request = call.receive<RegisterRequest>()
+                    usersRepository.addUser(
+                        User(
+                            id = 0,
+                            name = request.name,
+                            mail = request.email,
+                            phoneNumber = request.phoneNumber,
+                            password = AuthService.hashPassword(request.password),
+                        )
+                    )
                     call.respond(HttpStatusCode.Created)
                 } catch (ex: IllegalStateException) {
                     call.respond(HttpStatusCode.BadRequest)

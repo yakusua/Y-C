@@ -25,33 +25,50 @@ fun Route.ordersRoutes(ordersRepository: OrderRepository, userRepository: UserRe
                 val role = principal!!.payload.getClaim("role").asString()
                 val userMail = principal.payload.getClaim("mail").asString()
 
-                if (role != "ADMIN") {
+                if (role == "USER") {
                     call.respond(ordersRepository.orderByUser(userRepository.userByMail(userMail) as User))
                     return@get
                 }
-                call.respond(ordersRepository.allOrders())
+                if (role == "ADMIN") {
+                    call.respond(ordersRepository.allOrders())
+                }
             }
 
             get("/{id}") {
 
                 val principal = call.principal<JWTPrincipal>()
                 val role = principal!!.payload.getClaim("role").asString()
+                val userMail = principal.payload.getClaim("mail").asString()
 
-                if (role != "ADMIN") {
-                    call.respond(HttpStatusCode.Forbidden, mapOf("error" to "Not allowed"))
-                    return@get
+                if (role == "USER") {
+                    val id = call.parameters["id"]?.toIntOrNull()
+                    if (id == null) {
+                        call.respond(HttpStatusCode.BadRequest)
+                        return@get
+                    }
+                    val order = ordersRepository
+                        .orderByUser(userRepository.userByMail(userMail) as User)
+                        .find{it.id == id}
+                    if (order == null) {
+                        call.respond(HttpStatusCode.NotFound)
+                    } else {
+                        call.respond(order)
+                    }
                 }
 
-                val id = call.parameters["id"]?.toIntOrNull()
-                if (id == null) {
-                    call.respond(HttpStatusCode.BadRequest)
-                    return@get
-                }
-                val order = ordersRepository.orderById(id)
-                if (order == null) {
-                    call.respond(HttpStatusCode.NotFound)
-                } else {
-                    call.respond(order)
+
+                if (role == "ADMIN") {
+                    val id = call.parameters["id"]?.toIntOrNull()
+                    if (id == null) {
+                        call.respond(HttpStatusCode.BadRequest)
+                        return@get
+                    }
+                    val order = ordersRepository.orderById(id)
+                    if (order == null) {
+                        call.respond(HttpStatusCode.NotFound)
+                    } else {
+                        call.respond(order)
+                    }
                 }
             }
 
