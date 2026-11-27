@@ -1,36 +1,36 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.example.OrderRoutesTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-08-31T17:34:25.531Z" hostname="CAMILO" time="1.087">
+<testsuite name="com.example.OrderRoutesTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-24T22:02:55.818Z" hostname="CAMILO" time="2.652">
   <properties/>
-  <testcase name="testDeleteOrder" classname="com.example.OrderRoutesTest" time="0.945"/>
-  <testcase name="testPostOrder" classname="com.example.OrderRoutesTest" time="0.067"/>
-  <testcase name="testDeleteOrderInvalidId" classname="com.example.OrderRoutesTest" time="0.011"/>
-  <testcase name="testGetAllOrders" classname="com.example.OrderRoutesTest" time="0.035"/>
-  <testcase name="testGetOrderByIdNotFound" classname="com.example.OrderRoutesTest" time="0.013"/>
-  <testcase name="testGetOrderByIdFound" classname="com.example.OrderRoutesTest" time="0.012"/>
-  <system-out><![CDATA[2026-08-31 12:34:26.297 [DefaultDispatcher-worker-2 @call-context#3] INFO  io.ktor.test - No ktor.deployment.watch patterns specified, automatic reload is not active.
-2026-08-31 12:34:26.394 [DefaultDispatcher-worker-2 @call-context#3] INFO  io.ktor.test - Application started in 0.108 seconds.
-2026-08-31 12:34:26.396 [DefaultDispatcher-worker-1 @coroutine#8] INFO  io.ktor.test - Responding at http://localhost:80
-2026-08-31 12:34:26.396 [DefaultDispatcher-worker-1 @coroutine#8] INFO  io.ktor.test - Responding at https://localhost:443
-2026-08-31 12:34:26.522 [DefaultDispatcher-worker-4 @call-context#15] INFO  io.ktor.test - No ktor.deployment.watch patterns specified, automatic reload is not active.
-2026-08-31 12:34:26.526 [DefaultDispatcher-worker-4 @call-context#15] INFO  io.ktor.test - Application started in 0.004 seconds.
-2026-08-31 12:34:26.526 [DefaultDispatcher-worker-2 @coroutine#20] INFO  io.ktor.test - Responding at http://localhost:80
-2026-08-31 12:34:26.526 [DefaultDispatcher-worker-2 @coroutine#20] INFO  io.ktor.test - Responding at https://localhost:443
-2026-08-31 12:34:26.553 [DefaultDispatcher-worker-1 @call-context#27] INFO  io.ktor.test - No ktor.deployment.watch patterns specified, automatic reload is not active.
-2026-08-31 12:34:26.556 [DefaultDispatcher-worker-1 @call-context#27] INFO  io.ktor.test - Application started in 0.003 seconds.
-2026-08-31 12:34:26.556 [DefaultDispatcher-worker-4 @coroutine#32] INFO  io.ktor.test - Responding at http://localhost:80
-2026-08-31 12:34:26.556 [DefaultDispatcher-worker-4 @coroutine#32] INFO  io.ktor.test - Responding at https://localhost:443
-2026-08-31 12:34:26.565 [DefaultDispatcher-worker-8 @call-context#39] INFO  io.ktor.test - No ktor.deployment.watch patterns specified, automatic reload is not active.
-2026-08-31 12:34:26.568 [DefaultDispatcher-worker-8 @call-context#39] INFO  io.ktor.test - Application started in 0.004 seconds.
-2026-08-31 12:34:26.568 [DefaultDispatcher-worker-7 @coroutine#44] INFO  io.ktor.test - Responding at http://localhost:80
-2026-08-31 12:34:26.568 [DefaultDispatcher-worker-7 @coroutine#44] INFO  io.ktor.test - Responding at https://localhost:443
-2026-08-31 12:34:26.600 [DefaultDispatcher-worker-3 @call-context#54] INFO  io.ktor.test - No ktor.deployment.watch patterns specified, automatic reload is not active.
-2026-08-31 12:34:26.603 [DefaultDispatcher-worker-3 @call-context#54] INFO  io.ktor.test - Application started in 0.003 seconds.
-2026-08-31 12:34:26.603 [DefaultDispatcher-worker-8 @coroutine#59] INFO  io.ktor.test - Responding at http://localhost:80
-2026-08-31 12:34:26.603 [DefaultDispatcher-worker-8 @coroutine#59] INFO  io.ktor.test - Responding at https://localhost:443
-2026-08-31 12:34:26.612 [DefaultDispatcher-worker-9 @call-context#66] INFO  io.ktor.test - No ktor.deployment.watch patterns specified, automatic reload is not active.
-2026-08-31 12:34:26.614 [DefaultDispatcher-worker-9 @call-context#66] INFO  io.ktor.test - Application started in 0.003 seconds.
-2026-08-31 12:34:26.615 [DefaultDispatcher-worker-10 @coroutine#71] INFO  io.ktor.test - Responding at http://localhost:80
-2026-08-31 12:34:26.615 [DefaultDispatcher-worker-10 @coroutine#71] INFO  io.ktor.test - Responding at https://localhost:443
+  <testcase name="testDeleteOrder" classname="com.example.OrderRoutesTest" time="2.344"/>
+  <testcase name="testPostOrder" classname="com.example.OrderRoutesTest" time="0.148"/>
+  <testcase name="testDeleteOrderInvalidId" classname="com.example.OrderRoutesTest" time="0.03"/>
+  <testcase name="testGetAllOrders" classname="com.example.OrderRoutesTest" time="0.066"/>
+  <testcase name="testGetOrderByIdNotFound" classname="com.example.OrderRoutesTest" time="0.026"/>
+  <testcase name="testGetOrderByIdFound" classname="com.example.OrderRoutesTest" time="0.029"/>
+  <system-out><![CDATA[2026-11-24 17:02:57.694 [DefaultDispatcher-worker-2 @call-context#3] INFO  io.ktor.test - No ktor.deployment.watch patterns specified, automatic reload is not active.
+2026-11-24 17:02:57.964 [DefaultDispatcher-worker-2 @call-context#3] INFO  io.ktor.test - Application started in 0.293 seconds.
+2026-11-24 17:02:57.980 [DefaultDispatcher-worker-3 @coroutine#8] INFO  io.ktor.test - Responding at http://localhost:80
+2026-11-24 17:02:57.990 [DefaultDispatcher-worker-3 @coroutine#8] INFO  io.ktor.test - Responding at https://localhost:443
+2026-11-24 17:02:58.265 [DefaultDispatcher-worker-5 @call-context#15] INFO  io.ktor.test - No ktor.deployment.watch patterns specified, automatic reload is not active.
+2026-11-24 17:02:58.275 [DefaultDispatcher-worker-5 @call-context#15] INFO  io.ktor.test - Application started in 0.011 seconds.
+2026-11-24 17:02:58.276 [DefaultDispatcher-worker-6 @coroutine#20] INFO  io.ktor.test - Responding at http://localhost:80
+2026-11-24 17:02:58.278 [DefaultDispatcher-worker-6 @coroutine#20] INFO  io.ktor.test - Responding at https://localhost:443
+2026-11-24 17:02:58.332 [DefaultDispatcher-worker-7 @call-context#27] INFO  io.ktor.test - No ktor.deployment.watch patterns specified, automatic reload is not active.
+2026-11-24 17:02:58.339 [DefaultDispatcher-worker-7 @call-context#27] INFO  io.ktor.test - Application started in 0.008 seconds.
+2026-11-24 17:02:58.339 [DefaultDispatcher-worker-5 @coroutine#32] INFO  io.ktor.test - Responding at http://localhost:80
+2026-11-24 17:02:58.340 [DefaultDispatcher-worker-5 @coroutine#32] INFO  io.ktor.test - Responding at https://localhost:443
+2026-11-24 17:02:58.361 [DefaultDispatcher-worker-5 @call-context#39] INFO  io.ktor.test - No ktor.deployment.watch patterns specified, automatic reload is not active.
+2026-11-24 17:02:58.367 [DefaultDispatcher-worker-5 @call-context#39] INFO  io.ktor.test - Application started in 0.008 seconds.
+2026-11-24 17:02:58.368 [DefaultDispatcher-worker-9 @coroutine#44] INFO  io.ktor.test - Responding at http://localhost:80
+2026-11-24 17:02:58.368 [DefaultDispatcher-worker-9 @coroutine#44] INFO  io.ktor.test - Responding at https://localhost:443
+2026-11-24 17:02:58.425 [DefaultDispatcher-worker-1 @call-context#54] INFO  io.ktor.test - No ktor.deployment.watch patterns specified, automatic reload is not active.
+2026-11-24 17:02:58.431 [DefaultDispatcher-worker-1 @call-context#54] INFO  io.ktor.test - Application started in 0.007 seconds.
+2026-11-24 17:02:58.432 [DefaultDispatcher-worker-6 @coroutine#59] INFO  io.ktor.test - Responding at http://localhost:80
+2026-11-24 17:02:58.432 [DefaultDispatcher-worker-6 @coroutine#59] INFO  io.ktor.test - Responding at https://localhost:443
+2026-11-24 17:02:58.453 [DefaultDispatcher-worker-1 @call-context#66] INFO  io.ktor.test - No ktor.deployment.watch patterns specified, automatic reload is not active.
+2026-11-24 17:02:58.459 [DefaultDispatcher-worker-1 @call-context#66] INFO  io.ktor.test - Application started in 0.007 seconds.
+2026-11-24 17:02:58.460 [DefaultDispatcher-worker-2 @coroutine#71] INFO  io.ktor.test - Responding at http://localhost:80
+2026-11-24 17:02:58.460 [DefaultDispatcher-worker-2 @coroutine#71] INFO  io.ktor.test - Responding at https://localhost:443
 ]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

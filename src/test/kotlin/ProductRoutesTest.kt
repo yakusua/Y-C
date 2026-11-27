@@ -6,7 +6,7 @@ import io.ktor.http.*
 import io.ktor.server.testing.*
 import kotlin.test.*
 import com.example.model.*
-import com.example.model.Garment
+import com.example.model.Product
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.polymorphic
@@ -63,11 +63,11 @@ class ProductRoutesTest {
 
     @Test
     fun testGarmentSerialization() {
-        val garment = Garment(10, "Zapatos", "Zapatos deportivos", 5, 100.0, "seda")
+        val garment = Product(10, "Zapatos", "Zapatos deportivos", 5, 100.0)
 
         val module = SerializersModule {
             polymorphic(Product::class) {
-                subclass(Garment::class)
+                subclass(Product::class)
             }
         }
         val customJson = Json {
@@ -89,7 +89,7 @@ class ProductRoutesTest {
         val token = getJWTToken("admin1@gmail.com")
 
 
-        val newProduct = Garment(10, "Zapatos", "Zapatos deportivos", 5, 100.0,"seda")
+        val newProduct = Product(10, "Zapatos", "Zapatos deportivos", 5, 100.0)
 
 
         val response = client.post("/products") {

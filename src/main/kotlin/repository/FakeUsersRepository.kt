@@ -25,7 +25,7 @@ class FakeUsersRepository : UserRepository {
     override suspend fun usersByName(name: String): List<Person> =
         users.filter { it.name.equals(name, ignoreCase = true) }
 
-    override suspend fun addUser(user: Person) {
+    override suspend fun addUser(user: User) {
         if (userByMail(user.mail) != null) {
             throw IllegalStateException("Ya existe un usuario con el mismo correo!")
         }
@@ -35,7 +35,7 @@ class FakeUsersRepository : UserRepository {
     override suspend fun removeUser(mail: String): Boolean =
         users.removeIf { it.mail.equals(mail, ignoreCase = true) }
 
-    override suspend fun updateUser(user: Person): Boolean {
+    override suspend fun updateUser(user: User): Boolean {
         val index = users.indexOfFirst { it.mail == user.mail }
         return if (index != -1) {
             users[index] = user

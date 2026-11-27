@@ -3,6 +3,7 @@ package com.example
 import com.example.repository.OrderRepository
 import com.example.repository.ProductsRepository
 import com.example.repository.UserRepository
+import com.example.routes.authRoutes
 import com.example.routes.ordersRoutes
 import com.example.routes.productRoutes
 import com.example.routes.userRoutes
@@ -17,12 +18,13 @@ suspend fun Application.configureRouting() {
     val ordersRepository = dependencies.resolve<OrderRepository>()
 
     routing {
-        staticResources("/static", "static")
+        authRoutes(usersRepository)
 
         productRoutes(productsRepository)
 
         userRoutes(usersRepository)
 
         ordersRoutes(ordersRepository,usersRepository)
+        staticResources("/", "static", index = "index.html")
     }
 }

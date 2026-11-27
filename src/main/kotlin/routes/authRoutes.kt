@@ -21,7 +21,7 @@ fun Route.authRoutes(usersRepository: UserRepository) {
             val loginRequest = call.receive<LoginRequest>()
             val user = usersRepository.userByMail(loginRequest.email)
 
-            if (user == null || !AuthService.verifyPassword(loginRequest.password, user.password)) {
+            if ((user == null) || !AuthService.verifyPassword(loginRequest.password,  user.password )) {
                 call.respond(HttpStatusCode.Unauthorized, mapOf("error" to "Invalid credentials"))
                 return@post
             }

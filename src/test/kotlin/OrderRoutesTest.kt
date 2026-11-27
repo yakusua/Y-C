@@ -5,7 +5,7 @@ import io.ktor.http.*
 import io.ktor.server.testing.*
 import kotlin.test.*
 import com.example.model.*
-import com.example.model.Garment
+import com.example.model.Product
 import io.ktor.client.call.body
 
 class OrderRoutesTest {
@@ -66,7 +66,7 @@ class OrderRoutesTest {
 
         val token = getJWTToken("camilo@mail.com")
 
-        val newOrder = Order(10, listOf(Garment(2, "Pantalón Jeans", "Jeans azul clásico", 15,15.5,"ceda")),100.0)
+        val newOrder = Order(10, listOf(Product(2, "Pantalón Jeans", "Jeans azul clásico", 15,15.5)),100.0)
 
 
 

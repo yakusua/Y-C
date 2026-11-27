@@ -68,21 +68,6 @@ class ProductDAO(id: EntityID<Int>) : IntEntity(id) {
 }
 
 // =======================
-// Tabla Garments (hija)
-// =======================
-object GarmentsTable : IntIdTable("garments") {
-    val product = reference("product_id", ProductsTable, onDelete = ReferenceOption.CASCADE)
-    val materialTextile = varchar("material_textile", 100)
-}
-
-class GarmentDAO(id: EntityID<Int>) : IntEntity(id) {
-    companion object : IntEntityClass<GarmentDAO>(GarmentsTable)
-
-    var product by ProductDAO referencedOn GarmentsTable.product
-    var materialTextile by GarmentsTable.materialTextile
-}
-
-// =======================
 // Tabla Orders
 // =======================
 object OrdersTable : IntIdTable("orders") {

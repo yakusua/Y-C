@@ -1,7 +1,5 @@
 package com.example.repository
 
-import com.example.db.OrderDAO
-import com.example.db.ProductDAO
 import com.example.model.Order
 import com.example.model.Person
 import com.example.model.Product
@@ -20,9 +18,9 @@ interface UserRepository {
     suspend fun allUsers(): List<User>
     suspend fun userByMail(mail: String): Person?
     suspend fun usersByName(name: String): List<Person>?
-    suspend fun addUser(user: Person)
+    suspend fun addUser(user: User)
     suspend fun removeUser(mail: String): Boolean
-    suspend fun updateUser(user: Person): Boolean
+    suspend fun updateUser(user: User): Boolean
 }
 
 interface OrderRepository {

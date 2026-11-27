@@ -13,7 +13,7 @@ import java.time.LocalDateTime
 
 class UserDaoRepository : UserRepository {
     override suspend fun allUsers(): List<User> = withTransaction {
-        UserDAO.all().map(::daoToModel).filterIsInstance<User>()
+        UserDAO.all().map(::daoToModel)
     }
 
     override suspend fun userByMail(mail: String): Person? =  withTransaction {
@@ -28,7 +28,7 @@ class UserDaoRepository : UserRepository {
             .map(::daoToModel)
     }
 
-    override suspend fun addUser( user: Person) = withTransaction {
+    override suspend fun addUser( user: User) = withTransaction {
         val userMails = UserDAO.find { UsersTable.mail eq user.mail }.empty()
         if (userMails) {
             UserDAO.new {
@@ -47,7 +47,7 @@ class UserDaoRepository : UserRepository {
         rowsDeleted == 1
     }
 
-    override suspend fun updateUser(user: Person): Boolean = withTransaction {
+    override suspend fun updateUser(user: User): Boolean = withTransaction {
         val existingUser = UserDAO.findById(user.id)
 
         if (existingUser != null) {

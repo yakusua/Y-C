@@ -2,7 +2,6 @@ package com.example.db
 
 import com.example.model.Admin
 import com.example.model.Cart
-import com.example.model.Garment
 import com.example.model.Order
 import com.example.model.Product
 import com.example.model.User
@@ -41,18 +40,6 @@ fun daoToModel(dao: AdminDAO) = Admin(
 )
 
 // =======================
-// Garments
-// =======================
-fun daoToModel(dao: GarmentDAO) = Garment(
-    dao.product.id.value,
-    dao.product.title,
-    dao.product.description,
-    dao.product.stock,
-    dao.product.price.toDouble(),
-    dao.materialTextile
-)
-
-// =======================
 // Orders
 // =======================
 fun daoToModel(dao: OrderDAO) = Order(
@@ -80,12 +67,10 @@ private fun cartProducts(dao: CartDAO): List<Product> =
 // =======================
 // Products
 // =======================
-fun daoToModel(dao: ProductDAO): Product =
-    when (dao.type.lowercase()) {
-        "garment" -> GarmentDAO.find { GarmentsTable.product eq dao.id }
-            .singleOrNull()
-            ?.let(::daoToModel)
-            ?: error("No se encontró la prenda para el producto ${dao.id.value}")
-
-        else -> error("Tipo de producto no soportado: ${dao.type}")
-    }
+fun daoToModel(dao: ProductDAO) = Product(
+    id = dao.id.value,
+    title = dao.title,
+    description = dao.description,
+    stock = dao.stock,
+    price = dao.price.toDouble()
+)

@@ -2,6 +2,7 @@ package com.example.model
 
 import kotlinx.serialization.Serializable
 
+
 interface Person {
     val id: Int
     val name: String
@@ -18,6 +19,19 @@ data class User(
     override val phoneNumber: String,
     override val password: String
 ) : Person
+fun User.toResponse() = UserResponse(
+    id = id,
+    name = name,
+    mail = mail,
+    phoneNumber = phoneNumber
+)
+@Serializable
+data class UserResponse(
+     val id: Int,
+     val name: String,
+     val mail: String,
+     val phoneNumber: String,
+)
 
 @Serializable
 data class Admin(
@@ -28,3 +42,4 @@ data class Admin(
     val adminId: String,
     override val password: String
 ) : Person
+

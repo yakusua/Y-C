@@ -1,13 +1,13 @@
 package com.example.repository
 
-import com.example.model.Garment
 import com.example.model.Product
+
 
 class FakeProductsRepository : ProductsRepository {
     private val products : MutableList<Product> = mutableListOf(
-        Garment(1, "Camisa Oxford", "Camisa formal blanca", 10,20.0,"algodon"),
-        Garment(2, "Pantalón Jeans", "Jeans azul clásico", 15,15.5,"ceda"),
-        Garment(3, "Chaqueta de cuero", "Chaqueta negra elegante", 5,30.0,"lana")
+        Product(1, "Camisa Oxford", "Camisa formal blanca", 10,20.0),
+        Product(2, "Pantalón Jeans", "Jeans azul clásico", 15,15.5),
+        Product(3, "Chaqueta de cuero", "Chaqueta negra elegante", 5,30.0)
     )
 
     override suspend fun allProducts(): List<Product> = products
@@ -30,7 +30,7 @@ class FakeProductsRepository : ProductsRepository {
     override suspend fun updateProduct(product: Product): Boolean {
         val index = products.indexOfFirst { it.id == product.id }
         return if (index != -1) {
-            products[index] = product as Garment
+            products[index] = product
             true
         } else false
     }

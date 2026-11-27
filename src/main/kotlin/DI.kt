@@ -14,11 +14,11 @@ import io.ktor.server.plugins.di.*
 
 fun Application.configureDependencyInjection() {
     dependencies {
-//        provide<UserRepository>{FakeUsersRepository()}
-//        provide<OrderRepository>{ FakeOrdersRepository() }
-//        provide<ProductsRepository>{ FakeProductsRepository() }
-        provide<UserRepository>{ UserDaoRepository()}
-        provide<OrderRepository>{ OrderDAORepository() }
-        provide<ProductsRepository>{ ProductDAORepository() }
+        provide<UserRepository>{FakeUsersRepository()}
+        provide<OrderRepository>{ FakeOrdersRepository() }
+        provide<ProductsRepository>{ FakeProductsRepository() }
+//        provide<UserRepository>{ UserDaoRepository()}
+//        provide<OrderRepository>{ OrderDAORepository() }
+//        provide<ProductsRepository>{ ProductDAORepository() }
     }
 }

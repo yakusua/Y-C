@@ -2,13 +2,12 @@ package com.example.repository
 
 import com.example.db.ProductDAO
 import com.example.db.ProductsTable
-import com.example.db.UserDAO
 import com.example.db.daoToModel
 import com.example.db.withTransaction
-import com.example.model.Product
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.jdbc.deleteWhere
 import kotlin.collections.firstOrNull
+import com.example.model.Product
 
 class ProductDAORepository : ProductsRepository {
     override suspend fun allProducts(): List<Product>  = withTransaction {

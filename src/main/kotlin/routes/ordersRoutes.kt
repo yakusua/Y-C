@@ -23,15 +23,25 @@ fun Route.ordersRoutes(ordersRepository: OrderRepository, userRepository: UserRe
             get {
                 val principal = call.principal<JWTPrincipal>()
                 val role = principal!!.payload.getClaim("role").asString()
+                val userMail = principal.payload.getClaim("mail").asString()
 
                 if (role != "ADMIN") {
-                    call.respond(HttpStatusCode.Forbidden, mapOf("error" to "Not allowed"))
+                    call.respond(ordersRepository.orderByUser(userRepository.userByMail(userMail) as User))
                     return@get
                 }
                 call.respond(ordersRepository.allOrders())
             }
 
             get("/{id}") {
+
+                val principal = call.principal<JWTPrincipal>()
+                val role = principal!!.payload.getClaim("role").asString()
+
+                if (role != "ADMIN") {
+                    call.respond(HttpStatusCode.Forbidden, mapOf("error" to "Not allowed"))
+                    return@get
+                }
+
                 val id = call.parameters["id"]?.toIntOrNull()
                 if (id == null) {
                     call.respond(HttpStatusCode.BadRequest)
@@ -44,6 +54,7 @@ fun Route.ordersRoutes(ordersRepository: OrderRepository, userRepository: UserRe
                     call.respond(order)
                 }
             }
+
 
             post {
                 try {
