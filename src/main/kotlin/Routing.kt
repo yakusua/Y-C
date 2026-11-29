@@ -7,6 +7,7 @@ import com.example.routes.authRoutes
 import com.example.routes.ordersRoutes
 import com.example.routes.productRoutes
 import com.example.routes.userRoutes
+import com.example.service.OrderService
 import io.ktor.server.application.*
 import io.ktor.server.http.content.staticResources
 import io.ktor.server.routing.*
@@ -16,6 +17,7 @@ suspend fun Application.configureRouting() {
     val productsRepository = dependencies.resolve<ProductsRepository>()
     val usersRepository = dependencies.resolve<UserRepository>()
     val ordersRepository = dependencies.resolve<OrderRepository>()
+    val orderService = dependencies.resolve<OrderService>()
 
     routing {
         authRoutes(usersRepository)
@@ -24,7 +26,8 @@ suspend fun Application.configureRouting() {
 
         userRoutes(usersRepository)
 
-        ordersRoutes(ordersRepository,usersRepository)
+        ordersRoutes(ordersRepository,usersRepository, orderService)
+
         staticResources("/", "static", index = "index.html")
     }
 }

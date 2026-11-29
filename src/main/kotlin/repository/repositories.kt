@@ -16,7 +16,7 @@ interface ProductsRepository {
 
 interface UserRepository {
     suspend fun allUsers(): List<User>
-    suspend fun userByMail(mail: String): User?
+    suspend fun userByMail(mail: String): Person?
     suspend fun usersByName(name: String): List<Person>?
     suspend fun addUser(user: User)
     suspend fun removeUser(mail: String): Boolean

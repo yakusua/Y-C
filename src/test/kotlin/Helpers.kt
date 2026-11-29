@@ -3,6 +3,7 @@ package com.example
 import com.example.model.Admin
 import com.example.model.Person
 import com.example.repository.FakeUsersRepository
+import com.example.service.AuthService
 
 suspend fun getJWTToken(mail: String): String {
     val repo = FakeUsersRepository()

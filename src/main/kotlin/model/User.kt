@@ -12,6 +12,21 @@ interface Person {
 }
 
 @Serializable
+data class PersonResponse(
+    val id: Int,
+    val name: String,
+    val mail: String,
+    val phoneNumber: String
+)
+
+fun Person.toResponse() = PersonResponse(
+    id = id,
+    name = name,
+    mail = mail,
+    phoneNumber = phoneNumber
+)
+
+@Serializable
 data class User(
     override val id: Int,
     override val name: String,
@@ -19,12 +34,6 @@ data class User(
     override val phoneNumber: String,
     override val password: String
 ) : Person
-fun User.toResponse() = UserResponse(
-    id = id,
-    name = name,
-    mail = mail,
-    phoneNumber = phoneNumber
-)
 @Serializable
 data class UserResponse(
      val id: Int,

@@ -4,6 +4,7 @@ import com.example.model.Order
 import com.example.model.User
 import com.example.repository.OrderRepository
 import com.example.repository.UserRepository
+import com.example.service.OrderService
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.auth.authenticate
 import io.ktor.server.auth.jwt.JWTPrincipal
@@ -17,59 +18,38 @@ import io.ktor.server.routing.post
 import io.ktor.server.routing.route
 import kotlin.text.toIntOrNull
 
-fun Route.ordersRoutes(ordersRepository: OrderRepository, userRepository: UserRepository) {
+fun Route.ordersRoutes(ordersRepository: OrderRepository, userRepository: UserRepository, orderService: OrderService) {
     authenticate ("jwt-auth") {
         route("/orders") {
             get {
-                val principal = call.principal<JWTPrincipal>()
-                val role = principal!!.payload.getClaim("role").asString()
-                val userMail = principal.payload.getClaim("mail").asString()
+                val principal = call.principal<JWTPrincipal>()!!
+                val role = principal.payload.getClaim("role").asString()
+                val mail = principal.payload.getClaim("mail").asString()
 
-                if (role == "USER") {
-                    call.respond(ordersRepository.orderByUser(userRepository.userByMail(userMail) as User))
-                    return@get
-                }
-                if (role == "ADMIN") {
-                    call.respond(ordersRepository.allOrders())
+                when (role) {
+                    "ADMIN" -> call.respond(ordersRepository.allOrders())
+                    "USER" -> {
+                        val user = userRepository.userByMail(mail) as? User
+                            ?: return@get call.respond(HttpStatusCode.NotFound)
+                        call.respond(ordersRepository.orderByUser(user))
+                    }
+                    else -> call.respond(HttpStatusCode.Forbidden, mapOf("error" to "Not allowed"))
                 }
             }
 
             get("/{id}") {
+                val id = call.parameters["id"]?.toIntOrNull()
+                    ?: return@get call.respond(HttpStatusCode.BadRequest)
+                val order = ordersRepository.orderById(id)
+                    ?: return@get call.respond(HttpStatusCode.NotFound)
 
-                val principal = call.principal<JWTPrincipal>()
-                val role = principal!!.payload.getClaim("role").asString()
-                val userMail = principal.payload.getClaim("mail").asString()
+                if (call.requireAdmin()) return@get call.respond(order)
 
-                if (role == "USER") {
-                    val id = call.parameters["id"]?.toIntOrNull()
-                    if (id == null) {
-                        call.respond(HttpStatusCode.BadRequest)
-                        return@get
-                    }
-                    val order = ordersRepository
-                        .orderByUser(userRepository.userByMail(userMail) as User)
-                        .find{it.id == id}
-                    if (order == null) {
-                        call.respond(HttpStatusCode.NotFound)
-                    } else {
-                        call.respond(order)
-                    }
-                }
+                val mail = call.principal<JWTPrincipal>()!!.payload.getClaim("mail").asString()
+                val user = userRepository.userByMail(mail) as? User
+                val owns = user != null && ordersRepository.orderByUser(user).any { it.id == id }
 
-
-                if (role == "ADMIN") {
-                    val id = call.parameters["id"]?.toIntOrNull()
-                    if (id == null) {
-                        call.respond(HttpStatusCode.BadRequest)
-                        return@get
-                    }
-                    val order = ordersRepository.orderById(id)
-                    if (order == null) {
-                        call.respond(HttpStatusCode.NotFound)
-                    } else {
-                        call.respond(order)
-                    }
-                }
+                if (owns) call.respond(order) else call.respond(HttpStatusCode.NotFound)
             }
 
 
@@ -83,9 +63,10 @@ fun Route.ordersRoutes(ordersRepository: OrderRepository, userRepository: UserRe
                         call.respond(HttpStatusCode.Forbidden, mapOf("error" to "Not allowed"))
                         return@post
                     }
-                    val user : User = userRepository.userByMail(mail) as User
+                    val user  = userRepository.userByMail(mail) as? User
+                    ?: return@post call.respond(HttpStatusCode.NotFound)
                     val order = call.receive<Order>()
-                    ordersRepository.addOrder(order, user )
+                    orderService.addOrder( order.products, user as User)
                     call.respond(HttpStatusCode.Created)
                 } catch (ex: IllegalStateException) {
                     call.respond(HttpStatusCode.BadRequest)

@@ -16,7 +16,7 @@ class UserDaoRepository : UserRepository {
         UserDAO.all().map(::daoToModel)
     }
 
-    override suspend fun userByMail(mail: String): User? =  withTransaction {
+    override suspend fun userByMail(mail: String): Person? =  withTransaction {
         UserDAO
             .find { (UsersTable.mail eq mail) }
             .map(::daoToModel).firstOrNull()

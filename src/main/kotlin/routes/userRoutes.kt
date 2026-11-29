@@ -1,23 +1,17 @@
 package com.example.routes
 
-import com.example.AuthService
+import com.example.service.AuthService
 import com.example.model.RegisterRequest
 import com.example.model.User
 import com.example.model.toResponse
 import com.example.repository.UserRepository
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.auth.authenticate
-import io.ktor.server.auth.jwt.JWTPrincipal
-import io.ktor.server.auth.principal
-import io.ktor.server.application.ApplicationCallPipeline
-import io.ktor.server.application.call
-import io.ktor.server.application.createRouteScopedPlugin
 import io.ktor.server.request.receive
 import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.delete
 import io.ktor.server.routing.get
-import io.ktor.server.routing.intercept
 import io.ktor.server.routing.post
 import io.ktor.server.routing.route
 import kotlin.collections.map

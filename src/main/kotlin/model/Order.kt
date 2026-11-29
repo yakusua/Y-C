@@ -8,3 +8,9 @@ data class Order(
     val products: List<Product>,
     val total: Double
 )
+
+@Serializable
+data class OrderItemRequest(val productId: Int, val quantity: Int)
+
+@Serializable
+data class OrderRequest(val items: List<OrderItemRequest>)

@@ -19,8 +19,8 @@ class FakeUsersRepository : UserRepository {
 
 
 
-    override suspend fun userByMail(mail: String): Person? =
-        users.find { it.mail.equals(mail, ignoreCase = true) }
+    override suspend fun userByMail(mail: String): User? =
+        users.find { it.mail.equals(mail, ignoreCase = true) } as User?
 
     override suspend fun usersByName(name: String): List<Person> =
         users.filter { it.name.equals(name, ignoreCase = true) }

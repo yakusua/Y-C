@@ -1,7 +1,8 @@
-package com.example
+package com.example.service
 
 import com.auth0.jwt.JWT
 import com.auth0.jwt.algorithms.Algorithm
+import com.example.getEnv
 import org.mindrot.jbcrypt.BCrypt
 import java.util.Date
 

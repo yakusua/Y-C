@@ -1,6 +1,6 @@
 package com.example.routes
 
-import com.example.AuthService
+import com.example.service.AuthService
 import com.example.model.LoginRequest
 import com.example.model.RegisterRequest
 import com.example.model.Admin
@@ -12,8 +12,6 @@ import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.post
 import io.ktor.server.routing.route
-import java.util.Locale
-import java.util.Locale.getDefault
 
 fun Route.authRoutes(usersRepository: UserRepository) {
     route("/auth") {
