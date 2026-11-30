@@ -5,6 +5,7 @@ import com.example.model.RegisterRequest
 import com.example.model.User
 import com.example.model.toResponse
 import com.example.repository.UserRepository
+import com.example.service.UserService
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.auth.authenticate
 import io.ktor.server.request.receive
@@ -16,7 +17,7 @@ import io.ktor.server.routing.post
 import io.ktor.server.routing.route
 import kotlin.collections.map
 
-fun Route.userRoutes(usersRepository: UserRepository) {
+fun Route.userRoutes(usersRepository: UserRepository, userService: UserService) {
     authenticate("jwt-auth") {
         route("/users") {
             get {
@@ -51,16 +52,17 @@ fun Route.userRoutes(usersRepository: UserRepository) {
                         call.respond(HttpStatusCode.Forbidden, mapOf("error" to "Not allowed"))
                         return@post
                     }
-                    val request = call.receive<RegisterRequest>()
-                    usersRepository.addUser(
-                        User(
-                            id = 0,
-                            name = request.name,
-                            mail = request.email,
-                            phoneNumber = request.phoneNumber,
-                            password = AuthService.hashPassword(request.password),
-                        )
+                    val registerRequest = call.receive<RegisterRequest>()
+                    val hashedPassword = AuthService.hashPassword(registerRequest.password)
+                    val user = User(
+                        id = 0,
+                        name = registerRequest.name,
+                        mail = registerRequest.email,
+                        phoneNumber = registerRequest.phoneNumber,
+                        password = hashedPassword,
                     )
+                    usersRepository.addUser(user)
+
                     call.respond(HttpStatusCode.Created)
                 } catch (ex: IllegalStateException) {
                     call.respond(HttpStatusCode.BadRequest)

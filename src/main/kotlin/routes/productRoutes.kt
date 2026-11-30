@@ -2,6 +2,7 @@ package com.example.routes
 
 import com.example.model.Product
 import com.example.repository.ProductsRepository
+import com.example.service.ProductService
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.auth.authenticate
 import io.ktor.server.request.receive
@@ -13,7 +14,7 @@ import io.ktor.server.routing.post
 import io.ktor.server.routing.route
 import kotlin.text.toIntOrNull
 
-fun Route.productRoutes (productsRepository: ProductsRepository){
+fun Route.productRoutes (productsRepository: ProductsRepository, productService: ProductService){
     authenticate("jwt-auth") {
         route("/products"){
 
@@ -43,7 +44,7 @@ fun Route.productRoutes (productsRepository: ProductsRepository){
                     }
 
                     val product = call.receive<Product>()
-                    productsRepository.addProduct(product)
+                    productService.addProduct(product)
                     call.respond(HttpStatusCode.Created)
                 } catch (ex: IllegalStateException) {
                     call.respond(HttpStatusCode.BadRequest)

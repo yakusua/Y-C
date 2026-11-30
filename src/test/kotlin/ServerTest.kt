@@ -6,6 +6,9 @@ import com.example.repository.FakeUsersRepository
 import com.example.repository.OrderRepository
 import com.example.repository.ProductsRepository
 import com.example.repository.UserRepository
+import com.example.service.OrderService
+import com.example.service.ProductService
+import com.example.service.UserService
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.serialization.kotlinx.json.json
@@ -19,6 +22,14 @@ suspend fun Application.configureTestApp() {
         provide<UserRepository>{FakeUsersRepository()}
         provide<OrderRepository>{ FakeOrdersRepository() }
         provide<ProductsRepository>{ FakeProductsRepository() }
+        provide<OrderService> {
+            val users = resolve<UserRepository>()
+            val orders = resolve<OrderRepository>()
+            val products = resolve<ProductsRepository>()
+            OrderService(orders, products, users)
+        }
+        provide<UserService> { UserService(resolve()) }
+        provide<ProductService> { ProductService(resolve()) }
     }
     configureSerialization()
     configureStatusPages()

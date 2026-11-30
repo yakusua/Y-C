@@ -6,8 +6,11 @@ import com.example.repository.FakeUsersRepository
 import com.example.service.AuthService
 
 suspend fun getJWTToken(mail: String): String {
-    val repo = FakeUsersRepository()
-    val user : Person = repo.userByMail(mail) ?: error("Usuario no existe")
+    val users = FakeUsersRepository()
+    val user: Person = when (mail) {
+        "admin1@gmail.com" -> Admin(4, "admin1", mail, "123456789", "111", "password123")
+        else -> users.userByMail(mail) ?: error("Usuario no existe")
+    }
     val role = if (user is Admin) "ADMIN" else "USER"
-    return AuthService.generateToken(userId = user.id,mail = mail, role = role)
+    return AuthService.generateToken(userId = user.id, mail = mail, role = role)
 }

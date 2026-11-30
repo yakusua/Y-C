@@ -1,6 +1,7 @@
 package com.example.routes
 
 import com.example.model.Order
+import com.example.model.OrderRequest
 import com.example.model.User
 import com.example.repository.OrderRepository
 import com.example.repository.UserRepository
@@ -65,8 +66,8 @@ fun Route.ordersRoutes(ordersRepository: OrderRepository, userRepository: UserRe
                     }
                     val user  = userRepository.userByMail(mail) as? User
                     ?: return@post call.respond(HttpStatusCode.NotFound)
-                    val order = call.receive<Order>()
-                    orderService.addOrder( order.products, user as User)
+                    val order = call.receive<OrderRequest>()
+                    orderService.addOrder( order, user)
                     call.respond(HttpStatusCode.Created)
                 } catch (ex: IllegalStateException) {
                     call.respond(HttpStatusCode.BadRequest)

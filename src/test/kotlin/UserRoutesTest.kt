@@ -40,7 +40,7 @@ class UserRoutesTest {
         }
         assertEquals(HttpStatusCode.OK, response.status)
 
-        val user = response.body<User>()
+        val user = response.body<UserResponse>()
         assertEquals("camilo@mail.com", user.mail)
     }
 
@@ -66,12 +66,12 @@ class UserRoutesTest {
         val token = getJWTToken("admin1@gmail.com")
 
 
-        val newUser = User(1, "Juan", "juan@mail.com", "101010101", "password123")
+        val registerRequest = RegisterRequest( "Juan", "juan@mail.com", "101010101", "password123")
 
         val response = client.post("/users") {
             contentType(ContentType.Application.Json)
             header(HttpHeaders.Authorization, "Bearer $token")
-            setBody(newUser)
+            setBody(registerRequest)
         }
 
         assertEquals(HttpStatusCode.Created, response.status)
@@ -81,7 +81,7 @@ class UserRoutesTest {
         }
         assertEquals(HttpStatusCode.OK, response2.status)
 
-        val user = response2.body<User>()
+        val user = response2.body<UserResponse>()
         assertEquals("juan@mail.com", user.mail)
     }
 
