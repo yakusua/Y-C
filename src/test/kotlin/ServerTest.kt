@@ -9,6 +9,7 @@ import com.example.repository.UserRepository
 import com.example.service.OrderService
 import com.example.service.ProductService
 import com.example.service.UserService
+import com.example.usecase.LoginUseCase
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.serialization.kotlinx.json.json
@@ -18,6 +19,7 @@ import io.ktor.server.testing.*
 
 
 suspend fun Application.configureTestApp() {
+    System.setProperty("JWT_SECRET", "test-only-secret")
     dependencies {
         provide<UserRepository>{FakeUsersRepository()}
         provide<OrderRepository>{ FakeOrdersRepository() }
@@ -30,6 +32,7 @@ suspend fun Application.configureTestApp() {
         }
         provide<UserService> { UserService(resolve()) }
         provide<ProductService> { ProductService(resolve()) }
+        provide<LoginUseCase> { LoginUseCase(resolve()) }
     }
     configureSerialization()
     configureStatusPages()

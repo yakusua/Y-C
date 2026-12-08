@@ -69,21 +69,45 @@ fun Route.ordersRoutes(ordersRepository: OrderRepository, userRepository: UserRe
                     val order = call.receive<OrderRequest>()
                     orderService.addOrder( order, user)
                     call.respond(HttpStatusCode.Created)
+                } catch (ex: IllegalArgumentException) {
+                    call.respond(HttpStatusCode.BadRequest, mapOf("error" to "Invalid order data"))
                 } catch (ex: IllegalStateException) {
-                    call.respond(HttpStatusCode.BadRequest)
+                    call.respond(HttpStatusCode.Conflict, mapOf("error" to "Insufficient stock"))
                 }
             }
 
             delete("/{id}") {
                 val id = call.parameters["id"]?.toIntOrNull()
+                val principal = call.principal<JWTPrincipal>()
+                val role = principal!!.payload.getClaim("role").asString()
+                val mail = principal.payload.getClaim("mail").asString()
+                val user = userRepository.userByMail(mail) as? User
+
                 if (id == null) {
                     call.respond(HttpStatusCode.BadRequest)
                     return@delete
                 }
-                if (ordersRepository.removeOrder(id)) {
-                    call.respond(HttpStatusCode.NoContent)
-                } else {
-                    call.respond(HttpStatusCode.NotFound)
+
+                when (role) {
+                    "ADMIN" -> {
+
+                        if (ordersRepository.removeOrder(id)) {
+                            call.respond(HttpStatusCode.NoContent)
+                        } else {
+                            call.respond(HttpStatusCode.NotFound)
+                        }
+                    }
+                    "USER" -> {
+                        if (user != null){
+                            val owns = ordersRepository.orderByUser(user).any { order -> order.id == id }
+                            if (owns && ordersRepository.removeOrder(id)) {
+                                call.respond(HttpStatusCode.NoContent)
+                            } else {
+                                call.respond(HttpStatusCode.NotFound)
+                            }
+                        }
+                    }
+                    else -> call.respond(HttpStatusCode.Forbidden, mapOf("error" to "Not allowed"))
                 }
             }
         }

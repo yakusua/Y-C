@@ -15,25 +15,45 @@ class OrderService (
     private val productsRepository: ProductsRepository,
     private val userRepository: UserRepository
 ){
-    suspend fun addOrder(orderRequest: OrderRequest, user : User) : Order {
-        if (userRepository.userByMail(user.mail) == null){
-            throw Exception("User doesn't exist")
-        }
-        val products = orderRequest.items.mapNotNull { item -> productsRepository.productById(item.productId) }
+    suspend fun addOrder(orderRequest: OrderRequest, user: User): Order {
 
-        if (!productsRepository.allProducts().containsAll(products)) {
-            throw Exception("Product doesn't exist or products doesn't exist")
+        userRepository.userByMail(user.mail)
+            ?: throw IllegalArgumentException("User doesn't exist")
+
+        if (orderRequest.items.isEmpty()) {
+            throw IllegalArgumentException("Order must contain at least one item")
         }
 
-        products.forEach { product -> if (product.stock <= 0){
-            throw Exception("Product stock must be greater than zero")
+        val quantitiesByProduct = mutableMapOf<Int, Int>()
+        orderRequest.items.forEach { item ->
+            require(item.productId > 0) { "Product id must be positive" }
+            require(item.quantity > 0) { "Quantity must be greater than zero" }
+            quantitiesByProduct[item.productId] =
+                (quantitiesByProduct[item.productId] ?: 0) + item.quantity
+        }
+
+        val products = mutableListOf<Product>()
+        var total = 0.0
+        quantitiesByProduct.forEach { (productId, quantity) ->
+            val product = productsRepository.productById(productId)
+                ?: throw IllegalArgumentException("Product $productId doesn't exist")
+            if (product.stock < quantity) {
+                throw IllegalStateException(
+                    "Insufficient stock for product ${product.id}"
+                )
             }
+            total += product.price * quantity
+            repeat(quantity) { products.add(product) }
+            productsRepository.updateProduct(
+                product.copy(stock = product.stock - quantity)
+            )
         }
 
-        val total = 0.0
-        products.forEach { product -> total + (product.price) }
-
-        val order = Order(0, products ,total)
+        val order = Order(
+            id = 0,
+            products = products,
+            total = total
+        )
 
         orderRepository.addOrder(order, user)
 
@@ -41,25 +61,39 @@ class OrderService (
     }
 
     suspend fun addOrder(orderItemRequest: OrderItemRequest, user : User) : Order {
-        if (userRepository.userByMail(user.mail) == null){
-            throw Exception("User doesn't exist")
-        }
-        val product = productsRepository.productById(orderItemRequest.productId)
 
-        if (!productsRepository.allProducts().contains(product)) {
-            throw Exception("Product doesn't exist or products doesn't exist")
+        userRepository.userByMail(user.mail)
+            ?: throw IllegalArgumentException("User doesn't exist")
+        require(orderItemRequest.productId > 0) { "Product id must be positive" }
+        require(orderItemRequest.quantity > 0) { "Quantity must be greater than zero" }
+
+        val product =
+            productsRepository.productById(orderItemRequest.productId)
+                ?: throw IllegalArgumentException(
+                    "Product ${orderItemRequest.productId} doesn't exist"
+                )
+
+
+        if (product.stock < orderItemRequest.quantity) {
+            throw IllegalStateException(
+                "Insufficient stock for product ${product.id}"
+            )
         }
 
-        if (product == null  ){
-            throw Exception("Product doesn't exist")
-        }
+        val total = product.price * orderItemRequest.quantity
+        val products = MutableList(orderItemRequest.quantity) { product }
+        productsRepository.updateProduct(
+            product.copy(stock = product.stock - orderItemRequest.quantity)
+        )
 
-        if (product.stock >= 0){
-            throw Exception("Product stock must be lower than 0")
-        }
+        val order = Order(
+            id = 0,
+            products = products,
+            total = total
+        )
 
-        val order = Order(0, listOf(product), product.price)
         orderRepository.addOrder(order, user)
+
         return order
     }
 

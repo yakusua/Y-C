@@ -7,7 +7,6 @@ ktor:
       - com.example.StatusPagesKt.configureStatusPages
       - com.example.DIKt.configureDependencyInjection
       - com.example.ExposedKt.configureExposed
-      - com.example.PostgresKt.configurePostgres
       - com.example.FlywayKt.configureFlyway
       - com.example.ConfigureSecurityKt.configureSecurity
       - com.example.RoutingKt.configureRouting

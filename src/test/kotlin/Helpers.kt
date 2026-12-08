@@ -6,6 +6,7 @@ import com.example.repository.FakeUsersRepository
 import com.example.service.AuthService
 
 suspend fun getJWTToken(mail: String): String {
+    System.setProperty("JWT_SECRET", "test-only-secret")
     val users = FakeUsersRepository()
     val user: Person = when (mail) {
         "admin1@gmail.com" -> Admin(4, "admin1", mail, "123456789", "111", "password123")

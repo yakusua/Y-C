@@ -42,7 +42,7 @@ class UserDaoRepository : UserRepository {
 
     override suspend fun removeUser(mail: String) = withTransaction {
         val rowsDeleted = UsersTable.deleteWhere {
-            UsersTable.id eq id
+            UsersTable.mail eq mail
         }
         rowsDeleted == 1
     }

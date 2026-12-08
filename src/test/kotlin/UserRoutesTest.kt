@@ -66,7 +66,7 @@ class UserRoutesTest {
         val token = getJWTToken("admin1@gmail.com")
 
 
-        val registerRequest = RegisterRequest( "Juan", "juan@mail.com", "101010101", "password123")
+        val registerRequest = RegisterRequest( "Juan", "juan@mail.com", "101010101", "Password123")
 
         val response = client.post("/users") {
             contentType(ContentType.Application.Json)

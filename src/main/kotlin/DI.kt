@@ -14,22 +14,24 @@ import com.example.repository.UserRepository
 import com.example.service.OrderService
 import com.example.service.ProductService
 import com.example.service.UserService
+import com.example.usecase.LoginUseCase
 import io.ktor.server.application.*
 import io.ktor.server.plugins.di.*
 
 fun Application.configureDependencyInjection() {
 
     dependencies {
-        provide<UserRepository> { FakeUsersRepository() }
-        provide<OrderRepository> { FakeOrdersRepository() }
-        provide<ProductsRepository> { FakeProductsRepository() }
-        // provide<UserRepository> { UserDaoRepository() }
-        // provide<OrderRepository> { OrderDAORepository() }
-        // provide<ProductsRepository> { ProductDAORepository() }
+//        provide<UserRepository> { FakeUsersRepository() }
+//        provide<OrderRepository> { FakeOrdersRepository() }
+//        provide<ProductsRepository> { FakeProductsRepository() }
+         provide<UserRepository> { UserDaoRepository() }
+         provide<OrderRepository> { OrderDAORepository() }
+         provide<ProductsRepository> { ProductDAORepository() }
 
         provide(::OrderService)
         provide(::UserService)
         provide(::ProductService)
+        provide(::LoginUseCase)
     }
 
 }

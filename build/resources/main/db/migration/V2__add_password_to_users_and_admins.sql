@@ -1,5 +1,0 @@
-ALTER TABLE users
-    ADD COLUMN password VARCHAR(255) NOT NULL DEFAULT 'password123';
-
-ALTER TABLE admins
-    ADD COLUMN password VARCHAR(255) NOT NULL DEFAULT 'password123';

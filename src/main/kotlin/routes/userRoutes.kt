@@ -2,6 +2,7 @@ package com.example.routes
 
 import com.example.service.AuthService
 import com.example.model.RegisterRequest
+import com.example.model.RequestValidation
 import com.example.model.User
 import com.example.model.toResponse
 import com.example.repository.UserRepository
@@ -53,19 +54,27 @@ fun Route.userRoutes(usersRepository: UserRepository, userService: UserService) 
                         return@post
                     }
                     val registerRequest = call.receive<RegisterRequest>()
+                    RequestValidation.validateRegister(registerRequest)
+                    val email = registerRequest.email.trim()
+                    if (usersRepository.userByMail(email) != null) {
+                        call.respond(HttpStatusCode.Conflict, mapOf("error" to "Email is already registered"))
+                        return@post
+                    }
                     val hashedPassword = AuthService.hashPassword(registerRequest.password)
                     val user = User(
                         id = 0,
-                        name = registerRequest.name,
-                        mail = registerRequest.email,
-                        phoneNumber = registerRequest.phoneNumber,
+                        name = registerRequest.name.trim(),
+                        mail = email,
+                        phoneNumber = registerRequest.phoneNumber.trim(),
                         password = hashedPassword,
                     )
                     usersRepository.addUser(user)
 
                     call.respond(HttpStatusCode.Created)
+                } catch (ex: IllegalArgumentException) {
+                    call.respond(HttpStatusCode.BadRequest, mapOf("error" to "Invalid registration data"))
                 } catch (ex: IllegalStateException) {
-                    call.respond(HttpStatusCode.BadRequest)
+                    call.respond(HttpStatusCode.Conflict)
                 }
             }
 
