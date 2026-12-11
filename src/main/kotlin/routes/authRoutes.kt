@@ -4,6 +4,7 @@ import com.example.model.LoginRequest
 import com.example.model.RegisterRequest
 import com.example.model.RequestValidation
 import com.example.model.User
+import com.example.db.withTransaction
 import com.example.repository.UserRepository
 import com.example.service.AuthService
 import com.example.usecase.LoginResult
@@ -19,7 +20,7 @@ fun Route.authRoutes(usersRepository: UserRepository, loginUseCase: LoginUseCase
             val loginRequest = call.receive<LoginRequest>()
             when (val result = loginUseCase.execute(loginRequest)) {
                 LoginResult.InvalidRequest ->
-                    call.respond(HttpStatusCode.BadRequest, mapOf("error" to "Invalid login data"))
+                    call.respond(HttpStatusCode.BadRequest, mapOf("error" to "Invalid login details"))
 
                 LoginResult.InvalidCredentials ->
                     call.respond(HttpStatusCode.Unauthorized, mapOf("error" to "Invalid credentials"))
@@ -42,8 +43,8 @@ fun Route.authRoutes(usersRepository: UserRepository, loginUseCase: LoginUseCase
             }
 
             val email = registerRequest.email.lowercase().trim()
-            if (usersRepository.userByMail(email) != null) {
-                call.respond(HttpStatusCode.Conflict, mapOf("error" to "Email is already registered"))
+            if (withTransaction { usersRepository.userByMail(email) } != null) {
+                call.respond(HttpStatusCode.Conflict, mapOf("error" to "mail is already registered"))
                 return@post
             }
 
@@ -55,7 +56,7 @@ fun Route.authRoutes(usersRepository: UserRepository, loginUseCase: LoginUseCase
                 phoneNumber = registerRequest.phoneNumber.trim(),
                 password = hashedPassword,
             )
-            usersRepository.addUser(user)
+            withTransaction { usersRepository.addUser(user) }
             call.respond(HttpStatusCode.Created, mapOf("message" to "User registered"))
         }
     }

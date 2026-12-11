@@ -20,6 +20,7 @@ import com.example.repository.UserDaoRepository
 import com.example.repository.UserRepository
 import com.example.service.OrderService
 import com.example.service.ProductService
+import com.example.usecase.DeleteUserUseCase
 import com.example.usecase.LoginUseCase
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
@@ -119,6 +120,13 @@ suspend fun Application.configureTestApp() {
         provide(::OrderService)
         provide(::ProductService)
         provide(::LoginUseCase)
+        provide {
+            DeleteUserUseCase(
+                resolve<OrderRepository>(),
+                resolve<UserRepository>(),
+                resolve<OrderService>(),
+            )
+        }
     }
     configureSerialization()
     configureStatusPages()

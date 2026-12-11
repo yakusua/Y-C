@@ -1,13 +1,16 @@
 package com.example.routes
 
 import com.example.model.toResponse
+import com.example.db.withTransaction
+import com.example.model.User
 import com.example.repository.UserRepository
+import com.example.usecase.DeleteUserUseCase
 import io.ktor.http.*
 import io.ktor.server.auth.*
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
 
-fun Route.userRoutes(usersRepository: UserRepository) {
+fun Route.userRoutes(usersRepository: UserRepository, deleteUserUseCase: DeleteUserUseCase) {
     authenticate("jwt-auth") {
         route("/users") {
             get {
@@ -15,7 +18,8 @@ fun Route.userRoutes(usersRepository: UserRepository) {
                     call.respond(HttpStatusCode.Forbidden, mapOf("error" to "Not allowed"))
                     return@get
                 }
-                call.respond(usersRepository.allUsers().map { it.toResponse() })
+                val users = withTransaction { usersRepository.allUsers() }
+                call.respond(users.map { it.toResponse() })
             }
             get("/{mail}") {
                 if (!call.requireAdmin()) {
@@ -28,7 +32,7 @@ fun Route.userRoutes(usersRepository: UserRepository) {
                     call.respond(HttpStatusCode.BadRequest)
                     return@get
                 }
-                val user = usersRepository.userByMail(mail)
+                val user = withTransaction { usersRepository.userByMail(mail) }
                 if (user == null) {
                     call.respond(HttpStatusCode.NotFound)
                 } else {
@@ -47,7 +51,8 @@ fun Route.userRoutes(usersRepository: UserRepository) {
                     call.respond(HttpStatusCode.BadRequest)
                     return@delete
                 }
-                if (usersRepository.removeUser(mail)) {
+
+                if (deleteUserUseCase.deleteUserUseCase(mail)) {
                     call.respond(HttpStatusCode.NoContent)
                 } else {
                     call.respond(HttpStatusCode.NotFound)

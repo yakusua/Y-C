@@ -2,6 +2,7 @@ package com.example.routes
 
 import com.example.model.OrderRequest
 import com.example.model.User
+import com.example.db.withTransaction
 import com.example.repository.OrderRepository
 import com.example.repository.UserRepository
 import com.example.service.OrderService
@@ -21,11 +22,15 @@ fun Route.ordersRoutes(ordersRepository: OrderRepository, userRepository: UserRe
                 val mail = principal.payload.getClaim("mail").asString()
 
                 when (role) {
-                    "ADMIN" -> call.respond(ordersRepository.allOrders())
+                    "ADMIN" -> {
+                        val orders = withTransaction { ordersRepository.allOrders() }
+                        call.respond(orders)
+                    }
                     "USER" -> {
-                        val user = userRepository.userByMail(mail) as? User
+                        val user = withTransaction { userRepository.userByMail(mail) as? User }
                             ?: return@get call.respond(HttpStatusCode.NotFound)
-                        call.respond(ordersRepository.orderByUser(user))
+                        val orders = withTransaction { ordersRepository.orderByUser(user) }
+                        call.respond(orders)
                     }
 
                     else -> call.respond(HttpStatusCode.Forbidden, mapOf("error" to "Not allowed"))
@@ -35,14 +40,16 @@ fun Route.ordersRoutes(ordersRepository: OrderRepository, userRepository: UserRe
             get("/{id}") {
                 val id = call.parameters["id"]?.toIntOrNull()
                     ?: return@get call.respond(HttpStatusCode.BadRequest)
-                val order = ordersRepository.orderById(id)
+                val order = withTransaction { ordersRepository.orderById(id) }
                     ?: return@get call.respond(HttpStatusCode.NotFound)
 
                 if (call.requireAdmin()) return@get call.respond(order)
 
                 val mail = call.principal<JWTPrincipal>()!!.payload.getClaim("mail").asString()
-                val user = userRepository.userByMail(mail) as? User
-                val owns = user != null && ordersRepository.orderByUser(user).any { it.id == id }
+                val owns = withTransaction {
+                    val user = userRepository.userByMail(mail) as? User
+                    user != null && ordersRepository.orderByUser(user).any { it.id == id }
+                }
 
                 if (owns) call.respond(order) else call.respond(HttpStatusCode.NotFound)
             }
@@ -58,7 +65,7 @@ fun Route.ordersRoutes(ordersRepository: OrderRepository, userRepository: UserRe
                         call.respond(HttpStatusCode.Forbidden, mapOf("error" to "Not allowed"))
                         return@post
                     }
-                    val user = userRepository.userByMail(mail) as? User
+                    val user = withTransaction { userRepository.userByMail(mail) as? User }
                         ?: return@post call.respond(HttpStatusCode.NotFound)
                     val order = call.receive<OrderRequest>()
                     orderService.addOrder(order, user)
@@ -75,7 +82,7 @@ fun Route.ordersRoutes(ordersRepository: OrderRepository, userRepository: UserRe
                 val principal = call.principal<JWTPrincipal>()
                 val role = principal!!.payload.getClaim("role").asString()
                 val mail = principal.payload.getClaim("mail").asString()
-                val user = userRepository.userByMail(mail) as? User
+                val user = withTransaction { userRepository.userByMail(mail) as? User }
 
                 if (id == null) {
                     call.respond(HttpStatusCode.BadRequest)
@@ -94,7 +101,9 @@ fun Route.ordersRoutes(ordersRepository: OrderRepository, userRepository: UserRe
 
                     "USER" -> {
                         if (user != null) {
-                            val owns = ordersRepository.orderByUser(user).any { order -> order.id == id }
+                            val owns = withTransaction {
+                                ordersRepository.orderByUser(user).any { order -> order.id == id }
+                            }
                             if (owns && orderService.deleteOrder(id)) {
                                 call.respond(HttpStatusCode.NoContent)
                             } else {

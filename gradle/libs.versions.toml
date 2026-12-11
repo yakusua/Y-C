@@ -7,6 +7,7 @@ logback = "1.5.35"
 postgresql = "42.7.11"
 flyway = "13.3.0"
 datatime = "1.3.0"
+kotlinx-datetime = "0.7.1"
 
 [libraries]
 exposed-core = { module = "org.jetbrains.exposed:exposed-core", version.ref = "exposed" }
@@ -19,6 +20,7 @@ exposed-jdbc = { module = "org.jetbrains.exposed:exposed-jdbc", version.ref = "e
 exposed-dao = { module = "org.jetbrains.exposed:exposed-dao", version.ref = "exposed" }
 flyway-core = { module = "org.flywaydb:flyway-core", version.ref = "flyway" }
 java-datatime = {module = "org.jetbrains.exposed:exposed-java-time", version.ref = "datatime"}
+kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinx-datetime" }
 
 [plugins]
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }

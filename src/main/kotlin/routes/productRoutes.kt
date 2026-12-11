@@ -1,6 +1,7 @@
 package com.example.routes
 
 import com.example.model.Product
+import com.example.db.withTransaction
 import com.example.repository.ProductsRepository
 import com.example.service.ProductService
 import io.ktor.http.*
@@ -14,7 +15,8 @@ fun Route.productRoutes(productsRepository: ProductsRepository, productService: 
         route("/products") {
 
             get {
-                call.respond(productsRepository.allProducts())
+                val products = withTransaction { productsRepository.allProducts() }
+                call.respond(products)
             }
 
             get("/{id}") {
@@ -23,7 +25,7 @@ fun Route.productRoutes(productsRepository: ProductsRepository, productService: 
                     call.respond(HttpStatusCode.BadRequest)
                     return@get
                 }
-                val product = productsRepository.productById(id)
+                val product = withTransaction { productsRepository.productById(id) }
                 if (product == null) {
                     call.respond(HttpStatusCode.NotFound)
                 } else {
@@ -56,7 +58,7 @@ fun Route.productRoutes(productsRepository: ProductsRepository, productService: 
                     call.respond(HttpStatusCode.BadRequest)
                     return@delete
                 }
-                val product = productsRepository.productById(id)
+                val product = withTransaction { productsRepository.productById(id) }
 
                 if (product == null) {
                     call.respond(HttpStatusCode.NotFound)

@@ -12,27 +12,24 @@ import java.time.LocalDateTime
 
 class OrderDAORepository : OrderRepository {
     override suspend fun allOrders(): List<Order> {
-        return withTransaction { OrderDAO.all().map(::daoToModel) }
+        return  OrderDAO.all().map(::daoToModel)
     }
 
     override suspend fun orderById(id: Int): Order? {
-        return withTransaction {
-            OrderDAO
+        return OrderDAO
                 .find { (OrdersTable.id eq id) }
                 .map(::daoToModel).firstOrNull()
-        }
+
     }
 
     override suspend fun orderByUser(user: User): List<Order> {
-        return withTransaction {
-            OrderDAO
+        return OrderDAO
                 .find { OrdersTable.user eq user.id }
                 .map(::daoToModel)
-        }
+
     }
 
     override suspend fun addOrder(order: Order, user: User): Order {
-        return withTransaction {
             val userDao = UserDAO.findById(user.id)
                 ?: throw ResourceNotFoundException("Usuario con id ${user.id} no existe")
 
@@ -53,30 +50,26 @@ class OrderDAORepository : OrderRepository {
                 }
             }
 
-            daoToModel(orderDao)
-        }
+            return daoToModel(orderDao)
     }
 
     override suspend fun removeOrder(id: Int): Boolean {
-        return withTransaction {
             val rowsDeleted = OrdersTable.deleteWhere {
                 OrdersTable.id eq id
             }
-            rowsDeleted == 1
-        }
+            return rowsDeleted == 1
+
     }
 
     override suspend fun updateOrder(order: Order): Boolean {
-        return withTransaction {
             val existingOrder = OrderDAO.findById(order.id)
             if (existingOrder != null) {
                 existingOrder.total = order.total.toBigDecimal()
                 existingOrder.createdAt = order.createdAt.toJavaLocalDateTime()
-                true
+                return true
             } else {
-                false
+                return false
             }
-        }
     }
 
 }
