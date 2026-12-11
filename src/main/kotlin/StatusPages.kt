@@ -2,6 +2,7 @@ package com.example
 
 import io.ktor.http.*
 import io.ktor.server.application.*
+import io.ktor.server.plugins.ContentTransformationException
 import io.ktor.server.plugins.statuspages.*
 import io.ktor.server.response.*
 import org.slf4j.LoggerFactory
@@ -10,25 +11,43 @@ fun Application.configureStatusPages() {
     val logger = LoggerFactory.getLogger("com.example.StatusPages")
 
     install(StatusPages) {
-        exception<IllegalArgumentException> { call, cause ->
-            logger.warn("Invalid request", cause)
+
+        exception<ValidationException> { call, cause ->
             call.respond(
                 HttpStatusCode.BadRequest,
-                mapOf("error" to "The request contains invalid data")
+                mapOf("error" to cause.message)
             )
         }
-        exception<IllegalStateException> { call, cause ->
-            logger.warn("Request cannot be completed", cause)
+
+        exception<ResourceNotFoundException> { call, cause ->
+            call.respond(
+                HttpStatusCode.NotFound,
+                mapOf("error" to cause.message)
+            )
+        }
+
+        exception<InsufficientStockException> { call, cause ->
             call.respond(
                 HttpStatusCode.Conflict,
-                mapOf("error" to "The request cannot be completed")
+                mapOf("error" to cause.message)
             )
         }
+
+        exception<ContentTransformationException> { call, cause ->
+            logger.warn("Invalid body", cause)
+
+            call.respond(
+                HttpStatusCode.BadRequest,
+                mapOf("error" to "Invalid request body")
+            )
+        }
+
         exception<Throwable> { call, cause ->
             logger.error("Unhandled application error", cause)
-            call.respondText(
-                text = "An internal server error occurred",
-                status = HttpStatusCode.InternalServerError
+
+            call.respond(
+                HttpStatusCode.InternalServerError,
+                mapOf("error" to "Internal server error")
             )
         }
     }

@@ -6,7 +6,6 @@ import com.example.model.RequestValidation
 import com.example.model.User
 import com.example.model.toResponse
 import com.example.repository.UserRepository
-import com.example.service.UserService
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.auth.authenticate
 import io.ktor.server.request.receive
@@ -18,7 +17,7 @@ import io.ktor.server.routing.post
 import io.ktor.server.routing.route
 import kotlin.collections.map
 
-fun Route.userRoutes(usersRepository: UserRepository, userService: UserService) {
+fun Route.userRoutes(usersRepository: UserRepository) {
     authenticate("jwt-auth") {
         route("/users") {
             get {
@@ -47,36 +46,6 @@ fun Route.userRoutes(usersRepository: UserRepository, userService: UserService) 
                 }
             }
 
-            post {
-                try {
-                    if (!call.requireAdmin()) {
-                        call.respond(HttpStatusCode.Forbidden, mapOf("error" to "Not allowed"))
-                        return@post
-                    }
-                    val registerRequest = call.receive<RegisterRequest>()
-                    RequestValidation.validateRegister(registerRequest)
-                    val email = registerRequest.email.trim()
-                    if (usersRepository.userByMail(email) != null) {
-                        call.respond(HttpStatusCode.Conflict, mapOf("error" to "Email is already registered"))
-                        return@post
-                    }
-                    val hashedPassword = AuthService.hashPassword(registerRequest.password)
-                    val user = User(
-                        id = 0,
-                        name = registerRequest.name.trim(),
-                        mail = email,
-                        phoneNumber = registerRequest.phoneNumber.trim(),
-                        password = hashedPassword,
-                    )
-                    usersRepository.addUser(user)
-
-                    call.respond(HttpStatusCode.Created)
-                } catch (ex: IllegalArgumentException) {
-                    call.respond(HttpStatusCode.BadRequest, mapOf("error" to "Invalid registration data"))
-                } catch (ex: IllegalStateException) {
-                    call.respond(HttpStatusCode.Conflict)
-                }
-            }
 
             delete("/{mail}") {
                 if (!call.requireAdmin()) {

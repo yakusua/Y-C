@@ -26,15 +26,7 @@ CREATE TABLE products (
     title VARCHAR(100) NOT NULL,
     description TEXT,
     stock INT DEFAULT 0,
-    price NUMERIC(10,2) NOT NULL,
-    type VARCHAR(50) NOT NULL  -- tipo de producto (garment,)
-);
-
--- Tabla hija: (Garment)
-CREATE TABLE garments (
-    id SERIAL PRIMARY KEY,
-    product_id INT NOT NULL REFERENCES products(id) ON DELETE CASCADE,
-    material_textile VARCHAR(100) NOT NULL
+    price NUMERIC(10,2) NOT NULL
 );
 
 -- Tabla de pedidos (orders)
@@ -42,7 +34,7 @@ CREATE TABLE orders (
     id SERIAL PRIMARY KEY,
     user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     total NUMERIC(10,2) NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
 );
 
 -- Tabla intermedia: productos en cada pedido

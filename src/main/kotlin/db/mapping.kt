@@ -54,7 +54,6 @@ object ProductsTable : IntIdTable("products") {
     val description = text("description").nullable()
     val stock = integer("stock").default(0)
     val price = decimal("price", 10, 2)
-    val type = varchar("type", 50)
 }
 
 class ProductDAO(id: EntityID<Int>) : IntEntity(id) {
@@ -64,7 +63,6 @@ class ProductDAO(id: EntityID<Int>) : IntEntity(id) {
     var description by ProductsTable.description
     var stock by ProductsTable.stock
     var price by ProductsTable.price
-    var type by ProductsTable.type
 }
 
 // =======================
@@ -92,14 +90,15 @@ object OrderItemsTable : IntIdTable("order_items") {
     val order = reference("order_id", OrdersTable, onDelete = ReferenceOption.CASCADE)
     val product = reference("product_id", ProductsTable)
     val quantity = integer("quantity").default(1)
+    val subtotal = decimal("subtotal", 10, 2)
 }
 
 class OrderItemDAO(id: EntityID<Int>) : IntEntity(id) {
     companion object : IntEntityClass<OrderItemDAO>(OrderItemsTable)
-
     var order by OrderDAO referencedOn OrderItemsTable.order
     var product by ProductDAO referencedOn OrderItemsTable.product
     var quantity by OrderItemsTable.quantity
+    var subtotal by OrderItemsTable.subtotal
 }
 
 // =======================

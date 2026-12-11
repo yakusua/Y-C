@@ -1,102 +1,118 @@
 package com.example
 
-
-import io.ktor.client.request.*
-import io.ktor.http.*
-import io.ktor.server.testing.*
-import kotlin.test.*
-import com.example.model.*
+import com.example.db.withTransaction
+import com.example.model.RegisterRequest
+import com.example.model.UserResponse
+import com.example.model.toResponse
+import com.example.repository.UserDaoRepository
+import com.example.service.AuthService
 import io.ktor.client.call.body
-import io.ktor.client.statement.bodyAsText
+import io.ktor.client.request.delete
+import io.ktor.client.request.get
+import io.ktor.client.request.header
+import io.ktor.client.request.post
+import io.ktor.client.request.setBody
+import io.ktor.http.ContentType
+import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
+import io.ktor.http.contentType
+import io.ktor.server.testing.testApplication
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
 
 class UserRoutesTest {
 
     @Test
-    fun testGetAllUsers() = testApplication {
-        application { configureTestApp() }
-
-        val client = defaultClient()
+    fun getAllUsersReturnsPersistedUsers() = testApplication {
+        startTestApp()
         val token = getJWTToken("admin1@gmail.com")
 
-
-        val response = client.get("/users"){
+        val response = defaultClient().get("/users") {
             header(HttpHeaders.Authorization, "Bearer $token")
         }
+
         assertEquals(HttpStatusCode.OK, response.status)
-        val body = response.bodyAsText()
-        assertTrue(body.contains("["))
+        val users = response.body<List<UserResponse>>()
+        assertEquals(listOf("camilo@mail.com"), users.map { it.mail })
     }
 
     @Test
-    fun testGetUserByMailFound() = testApplication {
-        application { configureTestApp() }
-
-        val client = defaultClient()
+    fun getUserByMailReturnsPersistedUser() = testApplication {
+        startTestApp()
         val token = getJWTToken("admin1@gmail.com")
 
-
-        val response = client.get("/users/camilo@mail.com"){
+        val response = defaultClient().get("/users/camilo@mail.com") {
             header(HttpHeaders.Authorization, "Bearer $token")
         }
-        assertEquals(HttpStatusCode.OK, response.status)
 
-        val user = response.body<UserResponse>()
-        assertEquals("camilo@mail.com", user.mail)
+        assertEquals(HttpStatusCode.OK, response.status)
+        assertEquals("camilo@mail.com", response.body<UserResponse>().mail)
     }
 
     @Test
-    fun testGetUserByMailNotFound() = testApplication {
-        application { configureTestApp() }
-
-        val client = defaultClient()
+    fun getUserByMailReturnsNotFoundForUnknownUser() = testApplication {
+        startTestApp()
         val token = getJWTToken("admin1@gmail.com")
 
-
-        val response = client.get("/users/unknown@mail.com"){
+        val response = defaultClient().get("/users/unknown@mail.com") {
             header(HttpHeaders.Authorization, "Bearer $token")
         }
+
         assertEquals(HttpStatusCode.NotFound, response.status)
     }
 
     @Test
-    fun testPostUser() = testApplication {
-        application { configureTestApp() }
+    fun registerPersistsUserWithHashedPassword() = testApplication {
+        startTestApp()
+        val request = RegisterRequest(
+            name = "Juan",
+            email = "juan@mail.com",
+            phoneNumber = "101010101",
+            password = "Password123"
+        )
 
-        val client = defaultClient()
-        val token = getJWTToken("admin1@gmail.com")
-
-
-        val registerRequest = RegisterRequest( "Juan", "juan@mail.com", "101010101", "Password123")
-
-        val response = client.post("/users") {
+        val response = defaultClient().post("/auth/register") {
             contentType(ContentType.Application.Json)
-            header(HttpHeaders.Authorization, "Bearer $token")
-            setBody(registerRequest)
+            setBody(request)
         }
 
         assertEquals(HttpStatusCode.Created, response.status)
-
-        val response2 = client.get("/users/juan@mail.com"){
-            header(HttpHeaders.Authorization, "Bearer $token")
+        val persisted = withTransaction {
+            UserDaoRepository().userByMail("juan@mail.com")
         }
-        assertEquals(HttpStatusCode.OK, response2.status)
-
-        val user = response2.body<UserResponse>()
-        assertEquals("juan@mail.com", user.mail)
+        assertNotNull(persisted)
+        assertTrue(persisted.password != request.password)
+        assertTrue(AuthService.verifyPassword(request.password, persisted.password))
     }
 
     @Test
-    fun testDeleteUserFound() = testApplication {
-        application { configureTestApp() }
-
+    fun deleteUserRemovesRegisteredUserFromDatabase() = testApplication {
+        startTestApp()
         val client = defaultClient()
+        val registered = client.post("/auth/register") {
+            contentType(ContentType.Application.Json)
+            setBody(
+                RegisterRequest(
+                    name = "Test User",
+                    email = "test@mail.com",
+                    phoneNumber = "101010102",
+                    password = "Password123"
+                )
+            )
+        }
+        assertEquals(HttpStatusCode.Created, registered.status)
         val token = getJWTToken("admin1@gmail.com")
 
-
-        val response = client.delete("/users/test@mail.com"){
+        val response = client.delete("/users/test@mail.com") {
             header(HttpHeaders.Authorization, "Bearer $token")
         }
-        assertTrue(response.status == HttpStatusCode.NoContent || response.status == HttpStatusCode.NotFound)
-    }
 
+        assertEquals(HttpStatusCode.NoContent, response.status)
+        assertEquals(
+            null,
+            withTransaction { UserDaoRepository().userByMail("test@mail.com") }
+        )
+    }
 }

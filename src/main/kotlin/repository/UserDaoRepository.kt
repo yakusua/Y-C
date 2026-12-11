@@ -1,6 +1,7 @@
 package com.example.repository
 
-import com.example.db.OrderDAO
+import com.example.db.AdminDAO
+import com.example.db.AdminsTable
 import com.example.db.UserDAO
 import com.example.db.UsersTable
 import com.example.db.daoToModel
@@ -12,53 +13,70 @@ import org.jetbrains.exposed.v1.jdbc.deleteWhere
 import java.time.LocalDateTime
 
 class UserDaoRepository : UserRepository {
-    override suspend fun allUsers(): List<User> = withTransaction {
-        UserDAO.all().map(::daoToModel)
+    override suspend fun allUsers(): List<User> {
+        return withTransaction { UserDAO.all().map(::daoToModel) }
     }
 
-    override suspend fun userByMail(mail: String): Person? =  withTransaction {
-        UserDAO
-            .find { (UsersTable.mail eq mail) }
-            .map(::daoToModel).firstOrNull()
+    override suspend fun userByMail(mail: String): Person?  {
+        return withTransaction {
+            UserDAO
+                .find { UsersTable.mail eq mail }
+                .map(::daoToModel)
+                .firstOrNull()
+                ?: AdminDAO
+                    .find { AdminsTable.mail eq mail }
+                    .map(::daoToModel)
+                    .firstOrNull()
+        }
     }
 
-    override suspend fun usersByName(name: String): List<Person> = withTransaction {
-        UserDAO
-            .find { UsersTable.name eq name }
-            .map(::daoToModel)
+    override suspend fun usersByName(name: String): List<Person> {
+        return withTransaction {
+            UserDAO
+                .find { UsersTable.name eq name }
+                .map(::daoToModel)
+        }
     }
 
-    override suspend fun addUser( user: User) = withTransaction {
-        val userMails = UserDAO.find { UsersTable.mail eq user.mail }.empty()
-        if (userMails) {
-            UserDAO.new {
-                this.name = user.name
-                this.mail = user.mail
-                this.phoneNumber = user.phoneNumber
-                this.password = user.password
+    override suspend fun addUser( user: User) : Boolean {
+        return withTransaction {
+            val userMails = UserDAO.find { UsersTable.mail eq user.mail }.empty()
+            if (userMails) {
+                UserDAO.new {
+                    this.name = user.name
+                    this.mail = user.mail
+                    this.phoneNumber = user.phoneNumber
+                    this.password = user.password
+                }
+                true
+            } else {
+                false
             }
         }
     }
 
-    override suspend fun removeUser(mail: String) = withTransaction {
-        val rowsDeleted = UsersTable.deleteWhere {
-            UsersTable.mail eq mail
+    override suspend fun removeUser(mail: String) : Boolean {
+        return withTransaction {
+            val rowsDeleted = UsersTable.deleteWhere {
+                UsersTable.mail eq mail
+            }
+            rowsDeleted == 1
         }
-        rowsDeleted == 1
     }
 
-    override suspend fun updateUser(user: User): Boolean = withTransaction {
-        val existingUser = UserDAO.findById(user.id)
+    override suspend fun updateUser(user: User): Boolean {
+        return withTransaction {
+            val existingUser = UserDAO.findById(user.id)
 
-        if (existingUser != null) {
-            existingUser.name = user.name
-            existingUser.mail = user.mail
-            existingUser.phoneNumber = user.phoneNumber
-            existingUser.password = user.password
-            true
-        } else {
-            false
+            if (existingUser != null) {
+                existingUser.name = user.name
+                existingUser.mail = user.mail
+                existingUser.phoneNumber = user.phoneNumber
+                existingUser.password = user.password
+                true
+            } else {
+                false
+            }
         }
-
     }
 }

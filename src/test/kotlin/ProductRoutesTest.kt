@@ -1,117 +1,124 @@
 package com.example
 
-import io.ktor.client.request.*
-import io.ktor.client.statement.*
-import io.ktor.http.*
-import io.ktor.server.testing.*
-import kotlin.test.*
-import com.example.model.*
+import com.example.db.withTransaction
 import com.example.model.Product
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.modules.SerializersModule
-import kotlinx.serialization.modules.polymorphic
-import kotlinx.serialization.modules.subclass
+import com.example.repository.ProductDAORepository
+import io.ktor.client.call.body
+import io.ktor.client.request.delete
+import io.ktor.client.request.get
+import io.ktor.client.request.header
+import io.ktor.client.request.post
+import io.ktor.client.request.setBody
+import io.ktor.http.ContentType
+import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
+import io.ktor.http.contentType
+import io.ktor.server.testing.testApplication
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
 
 class ProductRoutesTest {
 
     @Test
-    fun testGetAllProducts() = testApplication {
-        application {
-            configureTestApp()
-        }
-
-        val client = defaultClient()
+    fun getAllProductsReturnsPersistedProducts() = testApplication {
+        startTestApp()
         val token = getJWTToken("camilo@mail.com")
 
-        val response = client.get("/products"){
+        val response = defaultClient().get("/products") {
             header(HttpHeaders.Authorization, "Bearer $token")
         }
+
         assertEquals(HttpStatusCode.OK, response.status)
-        val body = response.bodyAsText()
-        assertTrue(body.contains("["))
+        val products = response.body<List<Product>>()
+        assertEquals(3, products.size)
+        assertTrue(products.any { it.title == "Seeded shirt" })
+        assertTrue(products.any { it.title == "Available jeans" })
+        assertTrue(products.any { it.title == "Unused shoes" })
     }
 
     @Test
-    fun testGetProductByIdFound() = testApplication {
-        application { configureTestApp() }
-
-        val client = defaultClient()
+    fun getProductByIdReturnsPersistedProduct() = testApplication {
+        startTestApp()
         val token = getJWTToken("camilo@mail.com")
+        val product = withTransaction {
+            ProductDAORepository().productByTitle("Seeded shirt")
+        }
+        assertNotNull(product)
 
-
-        val response = client.get("/products/1"){
+        val response = defaultClient().get("/products/${product.id}") {
             header(HttpHeaders.Authorization, "Bearer $token")
         }
+
         assertEquals(HttpStatusCode.OK, response.status)
-        val body = response.bodyAsText()
-        assertTrue(body.contains("id"))
+        assertEquals(product, response.body<Product>())
     }
 
     @Test
-    fun testGetProductByIdNotFound() = testApplication {
-        application { configureTestApp() }
-
-        val client = defaultClient()
+    fun getProductByIdReturnsNotFoundForMissingProduct() = testApplication {
+        startTestApp()
         val token = getJWTToken("camilo@mail.com")
 
-
-        val response = client.get("/products/999"){
+        val response = defaultClient().get("/products/999999") {
             header(HttpHeaders.Authorization, "Bearer $token")
         }
+
         assertEquals(HttpStatusCode.NotFound, response.status)
     }
 
     @Test
-    fun testGarmentSerialization() {
-        val garment = Product(10, "Zapatos", "Zapatos deportivos", 5, 100.0)
-
-        val module = SerializersModule {
-            polymorphic(Product::class) {
-                subclass(Product::class)
-            }
-        }
-        val customJson = Json {
-            serializersModule = module
-            classDiscriminator = "type"
-            prettyPrint = true
-        }
-
-        val jsonString = customJson.encodeToString(Product.serializer(), garment)
-        println(jsonString)
-    }
-
-    @Test
-    fun testPostProduct() = testApplication {
-        application { configureTestApp() }
-
-        val client = defaultClient()
-
+    fun postProductPersistsItInTheDatabase() = testApplication {
+        startTestApp()
         val token = getJWTToken("admin1@gmail.com")
+        val newProduct = Product(0, "Test shoes", "Running shoes", 5, 100.0)
 
-
-        val newProduct = Product(10, "Zapatos", "Zapatos deportivos", 5, 100.0)
-
-
-        val response = client.post("/products") {
+        val response = defaultClient().post("/products") {
             contentType(ContentType.Application.Json)
             header(HttpHeaders.Authorization, "Bearer $token")
-            setBody(Json.encodeToString(Product.serializer(), newProduct))
+            setBody(newProduct)
         }
 
         assertEquals(HttpStatusCode.Created, response.status)
+        val persisted = withTransaction {
+            ProductDAORepository().productByTitle("Test shoes")
+        }
+        assertNotNull(persisted)
+        assertEquals(5, persisted.stock)
+        assertEquals(100.0, persisted.price)
     }
 
     @Test
-    fun testDeleteProduct() = testApplication {
-        application { configureTestApp() }
-
-        val client = defaultClient()
-
+    fun deletingProductUsedByAnOrderIsRejected() = testApplication {
+        startTestApp()
         val token = getJWTToken("admin1@gmail.com")
+        val product = withTransaction {
+            ProductDAORepository().productByTitle("Seeded shirt")
+        }
+        assertNotNull(product)
 
-        val response = client.delete("/products/1"){
+        val response = defaultClient().delete("/products/${product.id}") {
             header(HttpHeaders.Authorization, "Bearer $token")
         }
-        assertTrue(response.status == HttpStatusCode.NoContent || response.status == HttpStatusCode.NotFound)
+
+        assertEquals(HttpStatusCode.BadRequest, response.status)
+        assertNotNull(withTransaction { ProductDAORepository().productById(product.id) })
+    }
+
+    @Test
+    fun deletingUnusedProductRemovesItFromTheDatabase() = testApplication {
+        startTestApp()
+        val token = getJWTToken("admin1@gmail.com")
+        val product = withTransaction {
+            ProductDAORepository().productByTitle("Unused shoes")
+        }
+        assertNotNull(product)
+
+        val response = defaultClient().delete("/products/${product.id}") {
+            header(HttpHeaders.Authorization, "Bearer $token")
+        }
+
+        assertEquals(HttpStatusCode.NoContent, response.status)
+        assertEquals(null, withTransaction { ProductDAORepository().productById(product.id) })
     }
 }

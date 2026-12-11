@@ -1,8 +1,11 @@
-﻿package com.example
+package com.example
 
+import com.example.db.withTransaction
 import com.example.model.Order
 import com.example.model.OrderItemRequest
 import com.example.model.OrderRequest
+import com.example.repository.OrderDAORepository
+import com.example.repository.ProductDAORepository
 import io.ktor.client.call.body
 import io.ktor.client.request.delete
 import io.ktor.client.request.get
@@ -16,65 +19,141 @@ import io.ktor.http.contentType
 import io.ktor.server.testing.testApplication
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 class OrderRoutesTest {
 
     @Test
-    fun testGetAllOrders() = testApplication {
-        application { configureTestApp() }
+    fun getAllOrdersReturnsPersistedOrderItems() = testApplication {
+        startTestApp()
+        val token = getJWTToken("admin1@gmail.com")
+
         val response = defaultClient().get("/orders") {
-            header(HttpHeaders.Authorization, "Bearer ${getJWTToken("admin1@gmail.com")}")
+            header(HttpHeaders.Authorization, "Bearer $token")
         }
+
         assertEquals(HttpStatusCode.OK, response.status)
-        assertTrue(response.body<List<Order>>().isNotEmpty())
+        val orders = response.body<List<Order>>()
+        assertEquals(1, orders.size)
+        assertEquals(2, orders.single().orderItems.single().quantity)
+        assertEquals(10.0, orders.single().orderItems.single().product.price)
+        assertEquals(20.0, orders.single().total)
     }
 
     @Test
-    fun testGetOrderByIdFound() = testApplication {
-        application { configureTestApp() }
-        val response = defaultClient().get("/orders/1") {
-            header(HttpHeaders.Authorization, "Bearer ${getJWTToken("admin1@gmail.com")}")
+    fun getOrderByIdReturnsPersistedOrder() = testApplication {
+        startTestApp()
+        val token = getJWTToken("admin1@gmail.com")
+        val orderId = withTransaction { OrderDAORepository().allOrders().single().id }
+
+        val response = defaultClient().get("/orders/$orderId") {
+            header(HttpHeaders.Authorization, "Bearer $token")
         }
+
         assertEquals(HttpStatusCode.OK, response.status)
-        assertEquals(1, response.body<Order>().id)
+        val order = response.body<Order>()
+        assertEquals(orderId, order.id)
+        assertEquals(2, order.orderItems.single().quantity)
     }
 
     @Test
-    fun testGetOrderByIdNotFound() = testApplication {
-        application { configureTestApp() }
-        val response = defaultClient().get("/orders/999") {
-            header(HttpHeaders.Authorization, "Bearer ${getJWTToken("admin1@gmail.com")}")
+    fun getOrderByIdReturnsNotFoundForMissingOrder() = testApplication {
+        startTestApp()
+        val token = getJWTToken("admin1@gmail.com")
+
+        val response = defaultClient().get("/orders/999999") {
+            header(HttpHeaders.Authorization, "Bearer $token")
         }
+
         assertEquals(HttpStatusCode.NotFound, response.status)
     }
 
     @Test
-    fun testPostOrder() = testApplication {
-        application { configureTestApp() }
+    fun postOrderPersistsItemTotalAndStockChange() = testApplication {
+        startTestApp()
+        val token = getJWTToken("camilo@mail.com")
+        val product = withTransaction {
+            ProductDAORepository().productByTitle("Available jeans")
+        }
+        assertNotNull(product)
+
+        val client = defaultClient()
+        val response = client.post("/orders") {
+            contentType(ContentType.Application.Json)
+            header(HttpHeaders.Authorization, "Bearer $token")
+            setBody(OrderRequest(listOf(OrderItemRequest(productId = product.id, quantity = 2))))
+        }
+
+        assertEquals(HttpStatusCode.Created, response.status)
+        val ordersResponse = client.get("/orders") {
+            header(HttpHeaders.Authorization, "Bearer $token")
+        }
+        assertEquals(HttpStatusCode.OK, ordersResponse.status)
+        val createdOrder = ordersResponse.body<List<Order>>()
+            .single { order -> order.orderItems.any { it.product.id == product.id } }
+        assertEquals(51.0, createdOrder.total)
+        assertEquals(2, createdOrder.orderItems.single { it.product.id == product.id }.quantity)
+
+        val persistedProduct = withTransaction {
+            ProductDAORepository().productById(product.id)
+        }
+        assertEquals(6, persistedProduct?.stock)
+    }
+
+    @Test
+    fun postOrderWithInsufficientStockDoesNotPersistOrChangeStock() = testApplication {
+        startTestApp()
+        val token = getJWTToken("camilo@mail.com")
+        val product = withTransaction {
+            ProductDAORepository().productByTitle("Available jeans")
+        }
+        assertNotNull(product)
+
         val response = defaultClient().post("/orders") {
             contentType(ContentType.Application.Json)
-            header(HttpHeaders.Authorization, "Bearer ${getJWTToken("camilo@mail.com")}")
-            setBody(OrderRequest(listOf(OrderItemRequest(productId = 2, quantity = 1))))
+            header(HttpHeaders.Authorization, "Bearer $token")
+            setBody(OrderRequest(listOf(OrderItemRequest(productId = product.id, quantity = 9))))
         }
-        assertEquals(HttpStatusCode.Created, response.status)
+
+        assertEquals(HttpStatusCode.Conflict, response.status)
+        val persistedProduct = withTransaction {
+            ProductDAORepository().productById(product.id)
+        }
+        assertEquals(8, persistedProduct?.stock)
+        assertEquals(1, withTransaction { OrderDAORepository().allOrders().size })
     }
 
     @Test
-    fun testDeleteOrder() = testApplication {
-        application { configureTestApp() }
-        val response = defaultClient().delete("/orders/1") {
-            header(HttpHeaders.Authorization, "Bearer ${getJWTToken("admin1@gmail.com")}")
+    fun deleteOrderRemovesItAndRestoresProductStock() = testApplication {
+        startTestApp()
+        val token = getJWTToken("admin1@gmail.com")
+        val order = withTransaction { OrderDAORepository().allOrders().single() }
+        val productId = order.orderItems.single().product.id
+
+        val response = defaultClient().delete("/orders/${order.id}") {
+            header(HttpHeaders.Authorization, "Bearer $token")
         }
-        assertTrue(response.status == HttpStatusCode.NoContent || response.status == HttpStatusCode.NotFound)
+
+        assertEquals(HttpStatusCode.NoContent, response.status)
+        assertTrue(withTransaction { OrderDAORepository().orderById(order.id) == null })
+        assertEquals(
+            20,
+            withTransaction { ProductDAORepository().productById(productId)?.stock }
+        )
     }
 
     @Test
-    fun testDeleteOrderInvalidId() = testApplication {
-        application { configureTestApp() }
+    fun deleteOrderRejectsNonNumericId() = testApplication {
+        startTestApp()
+        val token = getJWTToken("admin1@gmail.com")
+
         val response = defaultClient().delete("/orders/abc") {
-            header(HttpHeaders.Authorization, "Bearer ${getJWTToken("admin1@gmail.com")}")
+            header(HttpHeaders.Authorization, "Bearer $token")
         }
+
         assertEquals(HttpStatusCode.BadRequest, response.status)
     }
+
+    //importante, test de negocio pendiente: confirmar si se debe rechazar un pedido sin items.
 }

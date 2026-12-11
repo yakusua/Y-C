@@ -3,12 +3,16 @@ package com.example.db
 import com.example.model.Admin
 import com.example.model.Cart
 import com.example.model.Order
+import com.example.model.OrderItem
 import com.example.model.Product
 import com.example.model.User
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.datetime.toKotlinLocalDateTime
 import org.jetbrains.exposed.v1.core.eq
+import org.jetbrains.exposed.v1.dao.with
 import org.jetbrains.exposed.v1.jdbc.JdbcTransaction
+import org.jetbrains.exposed.v1.jdbc.SizedIterable
 import org.jetbrains.exposed.v1.jdbc.transactions.inTopLevelSuspendTransaction
 
 
@@ -43,14 +47,23 @@ fun daoToModel(dao: AdminDAO) = Admin(
 // Orders
 // =======================
 fun daoToModel(dao: OrderDAO) = Order(
-    dao.id.value,
-    orderProducts(dao),
-    dao.total.toDouble()
+    id = dao.id.value,
+    orderItems = orderItems(dao),
+    total = dao.total.toDouble(),
+    createdAt = dao.createdAt.toKotlinLocalDateTime()
 )
 
-private fun orderProducts(dao: OrderDAO): List<Product> =
-    OrderItemDAO.find { OrderItemsTable.order eq dao.id }
-        .flatMap { item -> List(item.quantity) { daoToModel(item.product) } }
+private fun orderItems(dao: OrderDAO): List<OrderItem> =
+    OrderItemDAO.find {
+        OrderItemsTable.order eq dao.id
+    }
+        .with(OrderItemDAO::product)
+        .map { item ->
+            OrderItem(
+                product = daoToModel(item.product),
+                quantity = item.quantity
+            )
+        }
 
 // =======================
 // Carts

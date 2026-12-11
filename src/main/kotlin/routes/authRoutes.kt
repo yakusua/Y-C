@@ -39,7 +39,7 @@ fun Route.authRoutes(usersRepository: UserRepository, loginUseCase: LoginUseCase
                 return@post
             }
 
-            val email = registerRequest.email.trim()
+            val email = registerRequest.email.lowercase().trim()
             if (usersRepository.userByMail(email) != null) {
                 call.respond(HttpStatusCode.Conflict, mapOf("error" to "Email is already registered"))
                 return@post

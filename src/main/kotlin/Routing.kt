@@ -9,7 +9,6 @@ import com.example.routes.productRoutes
 import com.example.routes.userRoutes
 import com.example.service.OrderService
 import com.example.service.ProductService
-import com.example.service.UserService
 import com.example.usecase.LoginUseCase
 import io.ktor.server.application.*
 import io.ktor.server.http.content.staticResources
@@ -21,7 +20,6 @@ suspend fun Application.configureRouting() {
     val usersRepository = dependencies.resolve<UserRepository>()
     val ordersRepository = dependencies.resolve<OrderRepository>()
     val orderService = dependencies.resolve<OrderService>()
-    val userService = dependencies.resolve<UserService>()
     val productService = dependencies.resolve<ProductService>()
     val loginUseCase = dependencies.resolve<LoginUseCase>()
 
@@ -30,7 +28,7 @@ suspend fun Application.configureRouting() {
 
         productRoutes(productsRepository,productService)
 
-        userRoutes(usersRepository,userService)
+        userRoutes(usersRepository)
 
         ordersRoutes(ordersRepository,usersRepository, orderService)
 

@@ -61,11 +61,19 @@ fun Route.productRoutes (productsRepository: ProductsRepository, productService:
                     call.respond(HttpStatusCode.BadRequest)
                     return@delete
                 }
-                if (productsRepository.removeProduct(id)) {
+                val product = productsRepository.productById(id)
+
+                if (product == null) {
+                    call.respond(HttpStatusCode.NotFound)
+                    return@delete
+                }
+
+                if (productService.deleteProduct(product)) {
                     call.respond(HttpStatusCode.NoContent)
                 } else {
                     call.respond(HttpStatusCode.NotFound)
                 }
+
             }
         }
     }
