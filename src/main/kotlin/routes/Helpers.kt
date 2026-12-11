@@ -1,8 +1,8 @@
 package com.example.routes
 
-import io.ktor.server.application.ApplicationCall
-import io.ktor.server.auth.jwt.JWTPrincipal
-import io.ktor.server.auth.principal
+import io.ktor.server.application.*
+import io.ktor.server.auth.*
+import io.ktor.server.auth.jwt.*
 
 fun ApplicationCall.requireAdmin(): Boolean {
     val principal = this.principal<JWTPrincipal>() ?: return false

@@ -1,21 +1,11 @@
 package com.example.routes
 
-import com.example.service.AuthService
-import com.example.model.RegisterRequest
-import com.example.model.RequestValidation
-import com.example.model.User
 import com.example.model.toResponse
 import com.example.repository.UserRepository
-import io.ktor.http.HttpStatusCode
-import io.ktor.server.auth.authenticate
-import io.ktor.server.request.receive
-import io.ktor.server.response.respond
-import io.ktor.server.routing.Route
-import io.ktor.server.routing.delete
-import io.ktor.server.routing.get
-import io.ktor.server.routing.post
-import io.ktor.server.routing.route
-import kotlin.collections.map
+import io.ktor.http.*
+import io.ktor.server.auth.*
+import io.ktor.server.response.*
+import io.ktor.server.routing.*
 
 fun Route.userRoutes(usersRepository: UserRepository) {
     authenticate("jwt-auth") {
@@ -25,7 +15,7 @@ fun Route.userRoutes(usersRepository: UserRepository) {
                     call.respond(HttpStatusCode.Forbidden, mapOf("error" to "Not allowed"))
                     return@get
                 }
-                call.respond(usersRepository.allUsers().map{it.toResponse()})
+                call.respond(usersRepository.allUsers().map { it.toResponse() })
             }
             get("/{mail}") {
                 if (!call.requireAdmin()) {

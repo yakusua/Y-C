@@ -4,7 +4,6 @@ import io.ktor.server.application.*
 import org.jetbrains.exposed.v1.jdbc.Database
 
 
-
 fun Application.configureExposed() {
     val dbUrl = getEnv("DB_URL")
     val dbUser = getEnv("DB_USER")

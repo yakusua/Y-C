@@ -3,20 +3,15 @@ package com.example.routes
 import com.example.model.Product
 import com.example.repository.ProductsRepository
 import com.example.service.ProductService
-import io.ktor.http.HttpStatusCode
-import io.ktor.server.auth.authenticate
-import io.ktor.server.request.receive
-import io.ktor.server.response.respond
-import io.ktor.server.routing.Route
-import io.ktor.server.routing.delete
-import io.ktor.server.routing.get
-import io.ktor.server.routing.post
-import io.ktor.server.routing.route
-import kotlin.text.toIntOrNull
+import io.ktor.http.*
+import io.ktor.server.auth.*
+import io.ktor.server.request.*
+import io.ktor.server.response.*
+import io.ktor.server.routing.*
 
-fun Route.productRoutes (productsRepository: ProductsRepository, productService: ProductService){
+fun Route.productRoutes(productsRepository: ProductsRepository, productService: ProductService) {
     authenticate("jwt-auth") {
-        route("/products"){
+        route("/products") {
 
             get {
                 call.respond(productsRepository.allProducts())

@@ -1,13 +1,7 @@
 package com.example.repository
 
 import com.example.ResourceNotFoundException
-import com.example.db.OrderDAO
-import com.example.db.OrderItemDAO
-import com.example.db.OrdersTable
-import com.example.db.ProductDAO
-import com.example.db.UserDAO
-import com.example.db.daoToModel
-import com.example.db.withTransaction
+import com.example.db.*
 import com.example.model.Order
 import com.example.model.User
 import kotlinx.datetime.toJavaLocalDateTime
@@ -17,7 +11,7 @@ import java.time.LocalDateTime
 
 
 class OrderDAORepository : OrderRepository {
-    override suspend fun allOrders(): List<Order>  {
+    override suspend fun allOrders(): List<Order> {
         return withTransaction { OrderDAO.all().map(::daoToModel) }
     }
 
@@ -37,7 +31,7 @@ class OrderDAORepository : OrderRepository {
         }
     }
 
-    override suspend fun addOrder(order: Order, user: User): Order  {
+    override suspend fun addOrder(order: Order, user: User): Order {
         return withTransaction {
             val userDao = UserDAO.findById(user.id)
                 ?: throw ResourceNotFoundException("Usuario con id ${user.id} no existe")
@@ -63,7 +57,7 @@ class OrderDAORepository : OrderRepository {
         }
     }
 
-    override suspend fun removeOrder(id: Int): Boolean  {
+    override suspend fun removeOrder(id: Int): Boolean {
         return withTransaction {
             val rowsDeleted = OrdersTable.deleteWhere {
                 OrdersTable.id eq id

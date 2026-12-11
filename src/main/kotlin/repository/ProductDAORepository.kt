@@ -4,40 +4,35 @@ import com.example.db.ProductDAO
 import com.example.db.ProductsTable
 import com.example.db.daoToModel
 import com.example.db.withTransaction
-import org.jetbrains.exposed.v1.core.eq
-import org.jetbrains.exposed.v1.jdbc.deleteWhere
-import kotlin.collections.firstOrNull
 import com.example.model.Product
-import org.jetbrains.exposed.v1.core.and
-import org.jetbrains.exposed.v1.core.greaterEq
-import org.jetbrains.exposed.v1.core.minus
-import org.jetbrains.exposed.v1.core.plus
+import org.jetbrains.exposed.v1.core.*
+import org.jetbrains.exposed.v1.jdbc.deleteWhere
 import org.jetbrains.exposed.v1.jdbc.update
 
 class ProductDAORepository : ProductsRepository {
-    override suspend fun allProducts(): List<Product>   {
+    override suspend fun allProducts(): List<Product> {
         return withTransaction { ProductDAO.all().map { daoToModel(it) } }
     }
 
-    override suspend fun productById(id: Int) : Product? {
+    override suspend fun productById(id: Int): Product? {
         return withTransaction {
             ProductDAO
-                .find{ ProductsTable.id eq id }
-                .map(::daoToModel ).firstOrNull()
+                .find { ProductsTable.id eq id }
+                .map(::daoToModel).firstOrNull()
         }
     }
 
     override suspend fun productByTitle(title: String): Product? {
         return withTransaction {
             ProductDAO
-                .find{ ProductsTable.title eq title }
-                .map(::daoToModel ).firstOrNull()
+                .find { ProductsTable.title eq title }
+                .map(::daoToModel).firstOrNull()
         }
     }
 
     override suspend fun addProduct(product: Product): Product? {
         return withTransaction {
-            val productDao = ProductDAO.find { ProductsTable.id eq product.id}.empty()
+            val productDao = ProductDAO.find { ProductsTable.id eq product.id }.empty()
             if (productDao) {
                 val insertedProduct = ProductDAO.new {
                     this.title = product.title
@@ -66,6 +61,7 @@ class ProductDAORepository : ProductsRepository {
             } == 1
         }
     }
+
     override suspend fun incrementStock(
         id: Int,
         quantity: Int
@@ -80,7 +76,7 @@ class ProductDAORepository : ProductsRepository {
         }
     }
 
-    override suspend fun removeProduct(id: Int): Boolean  {
+    override suspend fun removeProduct(id: Int): Boolean {
         return withTransaction {
             val rowsDeleted = ProductsTable.deleteWhere {
                 ProductsTable.id eq id

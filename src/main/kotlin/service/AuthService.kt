@@ -4,7 +4,7 @@ import com.auth0.jwt.JWT
 import com.auth0.jwt.algorithms.Algorithm
 import com.example.getEnv
 import org.mindrot.jbcrypt.BCrypt
-import java.util.Date
+import java.util.*
 
 object AuthService {
     fun hashPassword(password: String): String =
@@ -13,7 +13,7 @@ object AuthService {
     fun verifyPassword(password: String, hashed: String): Boolean =
         BCrypt.checkpw(password, hashed)
 
-    fun generateToken(userId: Int,mail : String, role: String): String {
+    fun generateToken(userId: Int, mail: String, role: String): String {
         return JWT.create()
             .withAudience("tienda_audience")
             .withIssuer("tienda_server")

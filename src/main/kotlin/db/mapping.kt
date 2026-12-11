@@ -1,6 +1,5 @@
 package com.example.db
 
-import com.example.model.User
 import org.jetbrains.exposed.v1.core.ReferenceOption
 import org.jetbrains.exposed.v1.core.dao.id.EntityID
 import org.jetbrains.exposed.v1.core.dao.id.IntIdTable
@@ -95,6 +94,7 @@ object OrderItemsTable : IntIdTable("order_items") {
 
 class OrderItemDAO(id: EntityID<Int>) : IntEntity(id) {
     companion object : IntEntityClass<OrderItemDAO>(OrderItemsTable)
+
     var order by OrderDAO referencedOn OrderItemsTable.order
     var product by ProductDAO referencedOn OrderItemsTable.product
     var quantity by OrderItemsTable.quantity

@@ -12,7 +12,7 @@ interface ProductsRepository {
     suspend fun addProduct(product: Product): Product?
     suspend fun removeProduct(id: Int): Boolean
     suspend fun updateProduct(product: Product): Boolean
-    suspend fun decrementStock(id: Int, quantity : Int): Boolean
+    suspend fun decrementStock(id: Int, quantity: Int): Boolean
     suspend fun incrementStock(id: Int, quantity: Int): Boolean
 }
 
@@ -20,7 +20,7 @@ interface UserRepository {
     suspend fun allUsers(): List<User>
     suspend fun userByMail(mail: String): Person?
     suspend fun usersByName(name: String): List<Person>?
-    suspend fun addUser(user: User) : Boolean
+    suspend fun addUser(user: User): Boolean
     suspend fun removeUser(mail: String): Boolean
     suspend fun updateUser(user: User): Boolean
 }

@@ -3,11 +3,7 @@ package com.example.service
 import com.example.InsufficientStockException
 import com.example.ResourceNotFoundException
 import com.example.db.withTransaction
-import com.example.model.Order
-import com.example.model.OrderItem
-import com.example.model.OrderItemRequest
-import com.example.model.OrderRequest
-import com.example.model.User
+import com.example.model.*
 import com.example.repository.OrderRepository
 import com.example.repository.ProductsRepository
 import com.example.repository.UserRepository
@@ -15,62 +11,62 @@ import kotlinx.datetime.toKotlinLocalDateTime
 import java.time.LocalDateTime
 
 
-class OrderService (
+class OrderService(
     private val orderRepository: OrderRepository,
     private val productsRepository: ProductsRepository,
     private val userRepository: UserRepository
-){
-     suspend fun addOrder(
-         orderRequest: OrderRequest,
-         user: User
-     ): Order = withTransaction {
+) {
+    suspend fun addOrder(
+        orderRequest: OrderRequest,
+        user: User
+    ): Order = withTransaction {
 
-         val orderItems = mutableListOf<OrderItem>()
-         var total = 0.0
-          val quantitiesByProduct = mutableMapOf<Int, Int>()
-                 orderRequest.items.forEach { item ->
-                     require(item.productId > 0) { "Product id must be positive" }
-                     require(item.quantity > 0) { "Quantity must be greater than zero" }
-                     quantitiesByProduct[item.productId] =
-                         (quantitiesByProduct[item.productId] ?: 0) + item.quantity
-                 }
+        val orderItems = mutableListOf<OrderItem>()
+        var total = 0.0
+        val quantitiesByProduct = mutableMapOf<Int, Int>()
+        orderRequest.items.forEach { item ->
+            require(item.productId > 0) { "Product id must be positive" }
+            require(item.quantity > 0) { "Quantity must be greater than zero" }
+            quantitiesByProduct[item.productId] =
+                (quantitiesByProduct[item.productId] ?: 0) + item.quantity
+        }
 
-         quantitiesByProduct.forEach { (productId, quantity) ->
+        quantitiesByProduct.forEach { (productId, quantity) ->
 
-             val product = productsRepository.productById(productId)
-                 ?: throw ResourceNotFoundException(
-                     "Product $productId doesn't exist"
-                 )
+            val product = productsRepository.productById(productId)
+                ?: throw ResourceNotFoundException(
+                    "Product $productId doesn't exist"
+                )
 
-             val stockUpdated =
-                 productsRepository.decrementStock(
-                     productId,
-                     quantity
-                 )
+            val stockUpdated =
+                productsRepository.decrementStock(
+                    productId,
+                    quantity
+                )
 
-             if (!stockUpdated) {
-                 throw InsufficientStockException(
-                     "Insufficient stock for product $productId"
-                 )
-             }
+            if (!stockUpdated) {
+                throw InsufficientStockException(
+                    "Insufficient stock for product $productId"
+                )
+            }
 
-             total += product.price * quantity
-             orderItems.add(OrderItem(product = product, quantity = quantity))
-         }
+            total += product.price * quantity
+            orderItems.add(OrderItem(product = product, quantity = quantity))
+        }
 
-         val order = Order(
-             id = 0,
-             orderItems = orderItems,
-             total = total,
-             createdAt = LocalDateTime.now().toKotlinLocalDateTime(),
-         )
+        val order = Order(
+            id = 0,
+            orderItems = orderItems,
+            total = total,
+            createdAt = LocalDateTime.now().toKotlinLocalDateTime(),
+        )
 
-         orderRepository.addOrder(order, user)
+        orderRepository.addOrder(order, user)
 
-         order
-     }
+        order
+    }
 
-    suspend fun addOrder(orderItemRequest: OrderItemRequest, user : User) : Order = withTransaction {
+    suspend fun addOrder(orderItemRequest: OrderItemRequest, user: User): Order = withTransaction {
 
         var total = 0.0
 
@@ -113,6 +109,7 @@ class OrderService (
 
         order
     }
+
     suspend fun deleteOrder(orderId: Int): Boolean = withTransaction {
         require(orderId > 0) { "Invalid order id" }
 

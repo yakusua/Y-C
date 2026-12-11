@@ -16,13 +16,17 @@ data class RegisterRequest(
 object RequestValidation {
     private val emailRegex = Regex(
         "^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@" +
-            "[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?" +
-            "(?:\\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$"
+                "[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?" +
+                "(?:\\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$"
     )
     private val phoneRegex = Regex("^\\d{7,15}$")
 
     fun validateLogin(request: LoginRequest) {
-        require(request.email.lowercase().trim().length <= 254 && emailRegex.matches(request.email.lowercase().trim())) {
+        require(
+            request.email.lowercase().trim().length <= 254 && emailRegex.matches(
+                request.email.lowercase().trim()
+            )
+        ) {
             "Invalid email format"
         }
         require(request.password.isNotEmpty()) { "Password is required" }

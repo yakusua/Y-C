@@ -34,12 +34,13 @@ data class User(
     override val phoneNumber: String,
     override val password: String
 ) : Person
+
 @Serializable
 data class UserResponse(
-     val id: Int,
-     val name: String,
-     val mail: String,
-     val phoneNumber: String,
+    val id: Int,
+    val name: String,
+    val mail: String,
+    val phoneNumber: String,
 )
 
 @Serializable

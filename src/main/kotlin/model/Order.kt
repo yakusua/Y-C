@@ -11,11 +11,13 @@ data class Order(
     val total: Double,
     val createdAt: LocalDateTime
 )
+
 @Serializable
 data class OrderItem(
-    val product : Product,
-    val quantity : Int
+    val product: Product,
+    val quantity: Int
 )
+
 @Serializable
 data class OrderItemRequest(val productId: Int, val quantity: Int)
 
