@@ -59,7 +59,7 @@ class LoginUseCase(
             return LoginResult.InvalidRequest
         }
 
-        val email = request.email.trim()
+        val email = request.email.lowercase().trim()
         if (attemptLimiter.isBlocked(email)) {
             return LoginResult.TooManyAttempts
         }

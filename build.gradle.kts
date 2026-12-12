@@ -24,8 +24,6 @@ dependencies {
     implementation(ktorLibs.server.statusPages)
     implementation(libs.exposed.core)
     implementation(libs.exposed.r2dbc)
-    implementation(libs.h2database.h2)
-    implementation(libs.h2database.r2dbc)
     implementation(libs.logback.classic)
     implementation(libs.postgresql)
     implementation(libs.exposed.jdbc)
@@ -43,4 +41,6 @@ dependencies {
     testImplementation(kotlin("test"))
     testImplementation(ktorLibs.client.contentNegotiation)
     testImplementation(ktorLibs.server.testHost)
+    testImplementation(libs.h2database.h2)
+    testImplementation(libs.h2database.r2dbc)
 }
