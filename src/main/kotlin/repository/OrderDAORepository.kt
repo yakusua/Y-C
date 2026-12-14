@@ -8,6 +8,12 @@ import kotlinx.datetime.toJavaLocalDateTime
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.jdbc.deleteWhere
 import java.time.LocalDateTime
+import java.time.OffsetDateTime
+import java.time.ZoneOffset
+import kotlin.time.Clock
+import kotlin.time.Instant
+import kotlin.time.toJavaInstant
+import kotlin.time.toKotlinInstant
 
 
 class OrderDAORepository : OrderRepository {
@@ -36,7 +42,7 @@ class OrderDAORepository : OrderRepository {
             val orderDao = OrderDAO.new {
                 this.user = userDao
                 this.total = order.total.toBigDecimal()
-                this.createdAt = LocalDateTime.now()
+                this.createdAt = OffsetDateTime.now()
             }
 
             order.orderItems.forEach { item ->
@@ -65,7 +71,7 @@ class OrderDAORepository : OrderRepository {
             val existingOrder = OrderDAO.findById(order.id)
             if (existingOrder != null) {
                 existingOrder.total = order.total.toBigDecimal()
-                existingOrder.createdAt = order.createdAt.toJavaLocalDateTime()
+                existingOrder.createdAt = OffsetDateTime.ofInstant(order.createdAt.toJavaInstant(), ZoneOffset.UTC)
                 return true
             } else {
                 return false

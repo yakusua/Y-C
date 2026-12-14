@@ -11,7 +11,7 @@ class ProductService(
     private val orderRepository: OrderRepository,
 ) {
     suspend fun addProduct(product: Product) {
-        if(product.price < 0) {
+        if(product.price <= 0) {
             throw ValidationException("Product has no valid price")
         }
         if(product.stock < 0) {

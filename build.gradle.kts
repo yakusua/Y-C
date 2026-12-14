@@ -31,6 +31,7 @@ dependencies {
     implementation(libs.flyway.core)
     implementation(libs.java.datatime)
     implementation(libs.kotlinx.datetime)
+    implementation("com.zaxxer:HikariCP:6.3.0")
     implementation("org.flywaydb:flyway-database-postgresql:13.3.0")
     implementation("io.github.cdimascio:dotenv-kotlin:6.5.1")
     implementation("io.ktor:ktor-server-auth:3.5.0")

@@ -42,6 +42,13 @@ fun Application.configureStatusPages() {
             )
         }
 
+        exception<IllegalArgumentException> { call, cause ->
+            call.respond(
+                HttpStatusCode.BadRequest,
+                mapOf("error" to "Invalid request body")
+            )
+        }
+
         exception<Throwable> { call, cause ->
             logger.error("Unhandled application error", cause)
 
@@ -50,5 +57,6 @@ fun Application.configureStatusPages() {
                 mapOf("error" to "Internal server error")
             )
         }
+
     }
 }

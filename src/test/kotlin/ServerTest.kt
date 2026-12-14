@@ -35,6 +35,9 @@ import org.jetbrains.exposed.v1.jdbc.deleteAll
 import org.jetbrains.exposed.v1.jdbc.transactions.TransactionManager
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import java.time.LocalDateTime
+import java.time.OffsetDateTime
+import java.time.OffsetTime
+import kotlin.time.Clock
 
 private val testDatabase by lazy {
     val database = Database.connect(
@@ -103,7 +106,7 @@ suspend fun Application.configureTestApp() {
         val seededOrder = OrderDAO.new {
             this.user = user
             total = 20.toBigDecimal()
-            createdAt = LocalDateTime.now()
+            createdAt = OffsetDateTime.now()
         }
         OrderItemDAO.new {
             order = seededOrder

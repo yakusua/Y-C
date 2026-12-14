@@ -5,8 +5,7 @@ import org.jetbrains.exposed.v1.core.dao.id.EntityID
 import org.jetbrains.exposed.v1.core.dao.id.IntIdTable
 import org.jetbrains.exposed.v1.dao.IntEntity
 import org.jetbrains.exposed.v1.dao.IntEntityClass
-import org.jetbrains.exposed.v1.javatime.datetime
-
+import org.jetbrains.exposed.v1.javatime.timestampWithTimeZone
 
 object UsersTable : IntIdTable("users") {
     val name = varchar("name", 100)
@@ -70,7 +69,7 @@ class ProductDAO(id: EntityID<Int>) : IntEntity(id) {
 object OrdersTable : IntIdTable("orders") {
     val user = reference("user_id", UsersTable, onDelete = ReferenceOption.CASCADE)
     val total = decimal("total", 10, 2)
-    val createdAt = datetime("created_at")
+    val createdAt = timestampWithTimeZone("created_at")
 
 }
 
@@ -106,7 +105,7 @@ class OrderItemDAO(id: EntityID<Int>) : IntEntity(id) {
 // =======================
 object CartsTable : IntIdTable("carts") {
     val user = reference("user_id", UsersTable, onDelete = ReferenceOption.CASCADE)
-    val createdAt = datetime("created_at")
+    val createdAt = timestampWithTimeZone("created_at")
 }
 
 class CartDAO(id: EntityID<Int>) : IntEntity(id) {

@@ -92,7 +92,7 @@ fun Route.ordersRoutes(ordersRepository: OrderRepository, userRepository: UserRe
                 when (role) {
                     "ADMIN" -> {
 
-                        if (orderService.deleteOrder(id)) {
+                        if (withTransaction { orderService.deleteOrder(id) }) {
                             call.respond(HttpStatusCode.NoContent)
                         } else {
                             call.respond(HttpStatusCode.NotFound)
@@ -104,7 +104,7 @@ fun Route.ordersRoutes(ordersRepository: OrderRepository, userRepository: UserRe
                             val owns = withTransaction {
                                 ordersRepository.orderByUser(user).any { order -> order.id == id }
                             }
-                            if (owns && orderService.deleteOrder(id)) {
+                            if (withTransaction { owns && orderService.deleteOrder(id) }) {
                                 call.respond(HttpStatusCode.NoContent)
                             } else {
                                 call.respond(HttpStatusCode.NotFound)

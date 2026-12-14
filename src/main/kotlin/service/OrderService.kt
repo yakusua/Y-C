@@ -9,6 +9,7 @@ import com.example.repository.ProductsRepository
 import com.example.repository.UserRepository
 import kotlinx.datetime.toKotlinLocalDateTime
 import java.time.LocalDateTime
+import kotlin.time.Clock
 
 
 class OrderService(
@@ -51,14 +52,14 @@ class OrderService(
             }
 
             total += product.price * quantity
-            orderItems.add(OrderItem(product = product, quantity = quantity))
+            orderItems.add(OrderItem(product = product, quantity = quantity, subtotal =  product.price * quantity))
         }
 
         val order = Order(
             id = 0,
             orderItems = orderItems,
             total = total,
-            createdAt = LocalDateTime.now().toKotlinLocalDateTime(),
+            createdAt = Clock.System.now(),
         )
 
         orderRepository.addOrder(order, user)
@@ -100,9 +101,9 @@ class OrderService(
 
         val order = Order(
             id = 0,
-            orderItems = listOf(OrderItem(product = product, quantity = quantity)),
+            orderItems = listOf(OrderItem(product = product, quantity = quantity, subtotal = product.price * quantity)),
             total = total,
-            createdAt = LocalDateTime.now().toKotlinLocalDateTime(),
+            createdAt = Clock.System.now(),
         )
 
         orderRepository.addOrder(order, user)
@@ -110,12 +111,12 @@ class OrderService(
         order
     }
 
-    suspend fun deleteOrder(orderId: Int): Boolean = withTransaction {
+    suspend fun deleteOrder(orderId: Int): Boolean  {
         require(orderId > 0) { "Invalid order id" }
 
-        val order = orderRepository.orderById(orderId) ?: return@withTransaction false
+        val order = orderRepository.orderById(orderId) ?: return false
         if (!orderRepository.removeOrder(orderId)) {
-            return@withTransaction false
+            return false
         }
 
         order.orderItems
@@ -129,7 +130,7 @@ class OrderService(
                 }
             }
 
-        true
+        return true
     }
 
 }

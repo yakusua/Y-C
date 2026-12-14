@@ -1,21 +1,22 @@
 package com.example.model
 
 
-import kotlinx.datetime.LocalDateTime
 import kotlinx.serialization.Serializable
+import kotlin.time.Instant
 
 @Serializable
 data class Order(
     val id: Int,
     val orderItems: List<OrderItem>, // antes products : List<Products>
     val total: Double,
-    val createdAt: LocalDateTime
+    val createdAt: Instant,
 )
 
 @Serializable
 data class OrderItem(
     val product: Product,
-    val quantity: Int
+    val quantity: Int,
+    val subtotal: Double,
 )
 
 @Serializable

@@ -7,6 +7,7 @@ import kotlinx.serialization.Serializable
 class Cart {
     private val products: MutableList<Product> = mutableListOf()
 
+
     fun addProduct(product: Product) {
         products.add(product)
     }

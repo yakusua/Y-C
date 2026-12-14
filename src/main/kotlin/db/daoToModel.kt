@@ -8,6 +8,7 @@ import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.dao.with
 import org.jetbrains.exposed.v1.jdbc.JdbcTransaction
 import org.jetbrains.exposed.v1.jdbc.transactions.inTopLevelSuspendTransaction
+import kotlin.time.toKotlinInstant
 
 
 suspend fun <T> withTransaction(block: suspend JdbcTransaction.() -> T): T = withContext(Dispatchers.IO) {
@@ -44,7 +45,7 @@ fun daoToModel(dao: OrderDAO) = Order(
     id = dao.id.value,
     orderItems = orderItems(dao),
     total = dao.total.toDouble(),
-    createdAt = dao.createdAt.toKotlinLocalDateTime()
+    createdAt = dao.createdAt.toInstant().toKotlinInstant(),
 )
 
 private fun orderItems(dao: OrderDAO): List<OrderItem> =
@@ -55,7 +56,8 @@ private fun orderItems(dao: OrderDAO): List<OrderItem> =
         .map { item ->
             OrderItem(
                 product = daoToModel(item.product),
-                quantity = item.quantity
+                quantity = item.quantity,
+                subtotal = item.subtotal.toDouble(),
             )
         }
 
