@@ -105,14 +105,13 @@ class OrderItemDAO(id: EntityID<Int>) : IntEntity(id) {
 // =======================
 object CartsTable : IntIdTable("carts") {
     val user = reference("user_id", UsersTable, onDelete = ReferenceOption.CASCADE)
-    val createdAt = timestampWithTimeZone("created_at")
+
 }
 
 class CartDAO(id: EntityID<Int>) : IntEntity(id) {
     companion object : IntEntityClass<CartDAO>(CartsTable)
 
     var user by UserDAO referencedOn CartsTable.user
-    var createdAt by CartsTable.createdAt
 }
 
 // =======================

@@ -4,19 +4,22 @@ package com.example.model
 import kotlinx.serialization.Serializable
 
 @Serializable
-class Cart {
-    private val products: MutableList<Product> = mutableListOf()
-
-
-    fun addProduct(product: Product) {
-        products.add(product)
-    }
-
-    fun removeProduct(product: Product) {
-        products.remove(product)
-    }
-
-    fun getProducts(): List<Product> = products.toList()
-
-    fun calculateTotal(): Double = products.sumOf { it.price }
+data class Cart(
+    val id: Int,
+    val user: UserResponse,
+    val items: List<CartItem> = emptyList(),
+    val total: Double = items.sumOf { it.product.price * it.quantity },
+) {
 }
+
+@Serializable
+data class CartItem(
+    val product: Product,
+    val quantity: Int,
+)
+
+@Serializable
+data class CartItemRequest(val productId: Int, val quantity: Int)
+
+@Serializable
+data class CartItemQuantityRequest(val quantity: Int)

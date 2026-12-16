@@ -1,9 +1,19 @@
 package com.example.repository
 
+import com.example.model.Cart
 import com.example.model.Order
 import com.example.model.Person
 import com.example.model.Product
 import com.example.model.User
+
+interface CartRepository {
+    suspend fun cartByUser(userId: Int): Cart?
+    suspend fun createCart(userId: Int): Cart
+    suspend fun addProduct(cartId: Int, productId: Int, quantity: Int): Cart
+    suspend fun setProductQuantity(cartId: Int, productId: Int, quantity: Int): Boolean
+    suspend fun removeProduct(cartId: Int, productId: Int): Boolean
+    suspend fun clearCart(cartId: Int): Boolean
+}
 
 interface ProductsRepository {
     suspend fun allProducts(): List<Product>

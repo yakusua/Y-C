@@ -3,7 +3,6 @@ package com.example.db
 import com.example.model.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import kotlinx.datetime.toKotlinLocalDateTime
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.dao.with
 import org.jetbrains.exposed.v1.jdbc.JdbcTransaction
@@ -64,14 +63,23 @@ private fun orderItems(dao: OrderDAO): List<OrderItem> =
 // =======================
 // Carts
 // =======================
-fun daoToModel(dao: CartDAO): Cart =
-    Cart().also { cart ->
-        cartProducts(dao).forEach(cart::addProduct)
-    }
-
-private fun cartProducts(dao: CartDAO): List<Product> =
-    CartItemDAO.find { CartItemsTable.cart eq dao.id }
-        .flatMap { item -> List(item.quantity) { daoToModel(item.product) } }
+fun daoToModel(dao: CartDAO): Cart = Cart(
+    id = dao.id.value,
+    user = UserResponse(
+        id = dao.user.id.value,
+        name = dao.user.name,
+        mail = dao.user.mail,
+        phoneNumber = dao.user.phoneNumber,
+    ),
+    items = CartItemDAO.find { CartItemsTable.cart eq dao.id }
+        .with(CartItemDAO::product)
+        .map { item ->
+            CartItem(
+                product = daoToModel(item.product),
+                quantity = item.quantity,
+            )
+        },
+)
 
 // =======================
 // Products

@@ -1,6 +1,7 @@
 package com.example
 
 import com.example.repository.*
+import com.example.service.CartService
 import com.example.service.OrderService
 import com.example.service.ProductService
 import com.example.usecase.DeleteUserUseCase
@@ -12,9 +13,11 @@ fun Application.configureDependencyInjection() {
 
     dependencies {
         provide<UserRepository> { UserDaoRepository() }
+        provide<CartRepository> { CartDAORepository() }
         provide<OrderRepository> { OrderDAORepository() }
         provide<ProductsRepository> { ProductDAORepository() }
 
+        provide(::CartService)
         provide(::OrderService)
         provide(::ProductService)
         provide(::LoginUseCase)
