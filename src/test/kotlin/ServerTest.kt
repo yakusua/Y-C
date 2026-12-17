@@ -12,12 +12,15 @@ import com.example.db.ProductDAO
 import com.example.db.ProductsTable
 import com.example.db.UserDAO
 import com.example.db.UsersTable
+import com.example.repository.CartDAORepository
+import com.example.repository.CartRepository
 import com.example.repository.OrderDAORepository
 import com.example.repository.OrderRepository
 import com.example.repository.ProductDAORepository
 import com.example.repository.ProductsRepository
 import com.example.repository.UserDaoRepository
 import com.example.repository.UserRepository
+import com.example.service.CartService
 import com.example.service.OrderService
 import com.example.service.ProductService
 import com.example.usecase.DeleteUserUseCase
@@ -115,8 +118,10 @@ suspend fun Application.configureTestApp() {
 
     dependencies {
         provide<UserRepository> { UserDaoRepository() }
+        provide<CartRepository> { CartDAORepository() }
         provide<OrderRepository> { OrderDAORepository() }
         provide<ProductsRepository> { ProductDAORepository() }
+        provide(::CartService)
         provide(::OrderService)
         provide(::ProductService)
         provide(::LoginUseCase)

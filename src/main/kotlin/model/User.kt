@@ -16,14 +16,12 @@ data class PersonResponse(
     val id: Int,
     val name: String,
     val mail: String,
-    val phoneNumber: String
 )
 
 fun Person.toResponse() = PersonResponse(
     id = id,
     name = name,
     mail = mail,
-    phoneNumber = phoneNumber
 )
 
 @Serializable
@@ -40,7 +38,6 @@ data class UserResponse(
     val id: Int,
     val name: String,
     val mail: String,
-    val phoneNumber: String,
 )
 
 @Serializable

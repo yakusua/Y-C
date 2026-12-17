@@ -69,7 +69,6 @@ fun daoToModel(dao: CartDAO): Cart = Cart(
         id = dao.user.id.value,
         name = dao.user.name,
         mail = dao.user.mail,
-        phoneNumber = dao.user.phoneNumber,
     ),
     items = CartItemDAO.find { CartItemsTable.cart eq dao.id }
         .with(CartItemDAO::product)

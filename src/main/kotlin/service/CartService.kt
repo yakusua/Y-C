@@ -69,7 +69,7 @@ class CartService(
     }
 
     private fun validateItem(productId: Int, quantity: Int) {
-        if (productId <= 0) throw ValidationException("Product id must be positive")
+        if (productId <= 0 ) throw ValidationException("Product id must be positive")
         if (quantity <= 0) throw ValidationException("Quantity must be greater than zero")
     }
 }

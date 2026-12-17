@@ -8,8 +8,9 @@ data class Cart(
     val id: Int,
     val user: UserResponse,
     val items: List<CartItem> = emptyList(),
-    val total: Double = items.sumOf { it.product.price * it.quantity },
-) {
+    ){
+    val total: Double
+        get() = items.sumOf { it.product.price * it.quantity }
 }
 
 @Serializable

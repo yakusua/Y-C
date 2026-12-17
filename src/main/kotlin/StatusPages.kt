@@ -57,6 +57,11 @@ fun Application.configureStatusPages() {
                 mapOf("error" to "Internal server error")
             )
         }
-
+        exception<BadRequestException> { call, cause ->
+            call.respond(
+                HttpStatusCode.BadRequest,
+                "Invalid request body"
+            )
+        }
     }
 }
