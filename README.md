@@ -38,3 +38,11 @@ If the server starts successfully, you'll see the following output:
 2024-12-04 14:32:45.584 [main] INFO  Application - Application started in 0.303 seconds.
 2024-12-04 14:32:45.682 [main] INFO  Application - Responding at http://0.0.0.0:8080
 ```
+
+## Imágenes de productos
+
+Los administradores pueden subir una imagen WebP con `POST /products/{id}/image`
+usando `multipart/form-data` y el campo `image` (máximo 5 MB). Las imágenes se
+consultan en `GET /products/{id}/image`. El almacenamiento está abstraído por
+`ProductImageStorage`; por defecto usa el sistema de archivos. En Docker Compose,
+el volumen nombrado `product_images` conserva las imágenes entre reinicios.

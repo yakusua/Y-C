@@ -2,6 +2,7 @@ package com.example
 
 import com.example.repository.OrderRepository
 import com.example.repository.ProductsRepository
+import com.example.service.ProductImageService
 import com.example.repository.UserRepository
 import com.example.routes.authRoutes
 import com.example.routes.cartRoutes
@@ -25,13 +26,14 @@ suspend fun Application.configureRouting() {
     val cartService = dependencies.resolve<CartService>()
     val orderService = dependencies.resolve<OrderService>()
     val productService = dependencies.resolve<ProductService>()
+    val productImageService = dependencies.resolve<ProductImageService>()
     val loginUseCase = dependencies.resolve<LoginUseCase>()
     val deleteUserUseCase = dependencies.resolve<DeleteUserUseCase>()
 
     routing {
         authRoutes(usersRepository, loginUseCase)
 
-        productRoutes(productsRepository, productService)
+        productRoutes(productsRepository, productService, productImageService)
 
         userRoutes(usersRepository,deleteUserUseCase)
 

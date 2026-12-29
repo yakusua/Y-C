@@ -9,6 +9,7 @@ import com.example.db.OrderItemDAO
 import com.example.db.OrderItemsTable
 import com.example.db.OrdersTable
 import com.example.db.ProductDAO
+import com.example.db.ProductImagesTable
 import com.example.db.ProductsTable
 import com.example.db.UserDAO
 import com.example.db.UsersTable
@@ -17,12 +18,16 @@ import com.example.repository.CartRepository
 import com.example.repository.OrderDAORepository
 import com.example.repository.OrderRepository
 import com.example.repository.ProductDAORepository
+import com.example.repository.ProductImageDAORepository
+import com.example.repository.ProductImageRepository
 import com.example.repository.ProductsRepository
 import com.example.repository.UserDaoRepository
 import com.example.repository.UserRepository
 import com.example.service.CartService
 import com.example.service.OrderService
 import com.example.service.ProductService
+import com.example.service.ProductImageService
+import com.example.service.ProductImageStorage
 import com.example.usecase.DeleteUserUseCase
 import com.example.usecase.LoginUseCase
 import io.ktor.client.HttpClient
@@ -38,6 +43,7 @@ import org.jetbrains.exposed.v1.jdbc.deleteAll
 import org.jetbrains.exposed.v1.jdbc.transactions.TransactionManager
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import java.time.OffsetDateTime
+import java.util.concurrent.ConcurrentHashMap
 
 private val testDatabase by lazy {
     val database = Database.connect(
@@ -51,11 +57,13 @@ private val testDatabase by lazy {
 suspend fun Application.configureTestApp() {
     System.setProperty("JWT_SECRET", "test-only-secret")
     TransactionManager.defaultDatabase = testDatabase
+    TestProductImageStorage.clear()
     transaction(testDatabase) {
         SchemaUtils.create(
             UsersTable,
             AdminsTable,
             ProductsTable,
+            ProductImagesTable,
             OrdersTable,
             OrderItemsTable,
             CartsTable,
@@ -66,6 +74,7 @@ suspend fun Application.configureTestApp() {
         CartsTable.deleteAll()
         OrderItemsTable.deleteAll()
         OrdersTable.deleteAll()
+        ProductImagesTable.deleteAll()
         ProductsTable.deleteAll()
         AdminsTable.deleteAll()
         UsersTable.deleteAll()
@@ -121,6 +130,15 @@ suspend fun Application.configureTestApp() {
         provide<CartRepository> { CartDAORepository() }
         provide<OrderRepository> { OrderDAORepository() }
         provide<ProductsRepository> { ProductDAORepository() }
+        provide<ProductImageRepository> { ProductImageDAORepository() }
+        provide<ProductImageStorage> { TestProductImageStorage }
+        provide {
+            ProductImageService(
+                resolve<ProductsRepository>(),
+                resolve<ProductImageRepository>(),
+                resolve<ProductImageStorage>(),
+            )
+        }
         provide(::CartService)
         provide(::OrderService)
         provide(::ProductService)
@@ -137,6 +155,24 @@ suspend fun Application.configureTestApp() {
     configureStatusPages()
     configureSecurity()
     configureRouting()
+}
+
+private object TestProductImageStorage : ProductImageStorage {
+    private val images = ConcurrentHashMap<String, ByteArray>()
+
+    fun clear() = images.clear()
+
+    override suspend fun save(image: ByteArray): String {
+        val location = "${java.util.UUID.randomUUID()}.webp"
+        images[location] = image
+        return location
+    }
+
+    override suspend fun read(location: String): ByteArray? = images[location]
+
+    override suspend fun delete(location: String) {
+        images.remove(location)
+    }
 }
 
 suspend fun ApplicationTestBuilder.startTestApp() {

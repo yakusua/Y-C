@@ -26,6 +26,14 @@ interface ProductsRepository {
     suspend fun incrementStock(id: Int, quantity: Int): Boolean
 }
 
+interface ProductImageRepository {
+    suspend fun imagesForProduct(productId: Int): List<ProductImage>
+    suspend fun appendAll(productId: Int, locations: List<String>)
+    suspend fun reorder(productId: Int, orderedPositions: List<Int>)
+}
+
+data class ProductImage(val position: Int, val location: String)
+
 interface UserRepository {
     suspend fun allUsers(): List<User>
     suspend fun userByMail(mail: String): Person?

@@ -63,6 +63,24 @@ class ProductDAO(id: EntityID<Int>) : IntEntity(id) {
     var price by ProductsTable.price
 }
 
+object ProductImagesTable : IntIdTable("product_images") {
+    val product = reference("product_id", ProductsTable, onDelete = ReferenceOption.CASCADE)
+    val location = varchar("location", 255).uniqueIndex()
+    val position = integer("position")
+
+    init {
+        uniqueIndex(product, position)
+    }
+}
+
+class ProductImageDAO(id: EntityID<Int>) : IntEntity(id) {
+    companion object : IntEntityClass<ProductImageDAO>(ProductImagesTable)
+
+    var product by ProductDAO referencedOn ProductImagesTable.product
+    var location by ProductImagesTable.location
+    var position by ProductImagesTable.position
+}
+
 // =======================
 // Tabla Orders
 // =======================
