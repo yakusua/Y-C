@@ -8,6 +8,8 @@ import com.example.db.OrderDAO
 import com.example.db.OrderItemDAO
 import com.example.db.OrderItemsTable
 import com.example.db.OrdersTable
+import com.example.db.OrderShippingLocationDAO
+import com.example.db.OrderShippingLocationsTable
 import com.example.db.ProductDAO
 import com.example.db.ProductImagesTable
 import com.example.db.ProductsTable
@@ -65,6 +67,7 @@ suspend fun Application.configureTestApp() {
             ProductsTable,
             ProductImagesTable,
             OrdersTable,
+            OrderShippingLocationsTable,
             OrderItemsTable,
             CartsTable,
             CartItemsTable
@@ -73,6 +76,7 @@ suspend fun Application.configureTestApp() {
         CartItemsTable.deleteAll()
         CartsTable.deleteAll()
         OrderItemsTable.deleteAll()
+        OrderShippingLocationsTable.deleteAll()
         OrdersTable.deleteAll()
         ProductImagesTable.deleteAll()
         ProductsTable.deleteAll()
@@ -122,6 +126,14 @@ suspend fun Application.configureTestApp() {
             product = orderedProduct
             quantity = 2
             subtotal = 20.toBigDecimal()
+        }
+        OrderShippingLocationDAO.new {
+            order = seededOrder
+            recipientName = user.name
+            addressLine = "Calle 1 # 2-3"
+            neighborhood = "Centro"
+            city = "Bogota"
+            department = "Cundinamarca"
         }
     }
 

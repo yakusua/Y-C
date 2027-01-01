@@ -4,6 +4,7 @@ import com.example.model.Cart
 import com.example.model.Order
 import com.example.model.Person
 import com.example.model.Product
+import com.example.model.ProductImage
 import com.example.model.User
 
 interface CartRepository {
@@ -32,7 +33,7 @@ interface ProductImageRepository {
     suspend fun reorder(productId: Int, orderedPositions: List<Int>)
 }
 
-data class ProductImage(val position: Int, val location: String)
+
 
 interface UserRepository {
     suspend fun allUsers(): List<User>

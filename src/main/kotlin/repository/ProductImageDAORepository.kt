@@ -7,6 +7,7 @@ import org.jetbrains.exposed.v1.core.SortOrder
 import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.jdbc.update
+import com.example.model.ProductImage
 
 class ProductImageDAORepository : ProductImageRepository {
     override suspend fun imagesForProduct(productId: Int): List<ProductImage> =

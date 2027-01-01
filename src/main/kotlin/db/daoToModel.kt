@@ -40,6 +40,23 @@ fun daoToModel(dao: OrderDAO) = Order(
     orderItems = orderItems(dao),
     total = dao.total.toDouble(),
     createdAt = dao.createdAt.toInstant().toKotlinInstant(),
+    shippingLocation = OrderShippingLocationDAO.find {
+        OrderShippingLocationsTable.order eq dao.id
+    }.firstOrNull()?.let(::daoToModel),
+)
+
+fun daoToModel(dao: OrderShippingLocationDAO) = ShippingLocation(
+    recipientName = dao.recipientName,
+    addressLine = dao.addressLine,
+    neighborhood = dao.neighborhood,
+    city = dao.city,
+    department = dao.department,
+    postalCode = dao.postalCode,
+    referenceNotes = dao.referenceNotes,
+    latitude = dao.latitude,
+    longitude = dao.longitude,
+    placeId = dao.placeId,
+    locationAccuracyM = dao.locationAccuracyM,
 )
 
 private fun orderItems(dao: OrderDAO): List<OrderItem> =

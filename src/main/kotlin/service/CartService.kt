@@ -14,7 +14,9 @@ class CartService(
     private val productsRepository: ProductsRepository,
 ) {
     suspend fun getCart(user: User): Cart = withTransaction {
+
         cartRepository.cartByUser(user.id) ?: cartRepository.createCart(user.id)
+
     }
 
     suspend fun addProduct(user: User, productId: Int, quantity: Int): Cart = withTransaction {
@@ -34,19 +36,26 @@ class CartService(
     }
 
     suspend fun setProductQuantity(user: User, productId: Int, quantity: Int): Cart = withTransaction {
+
         validateItem(productId, quantity)
+
         val product = productsRepository.productById(productId)
             ?: throw ResourceNotFoundException("Product $productId doesn't exist")
+
         if (quantity > product.stock) {
             throw InsufficientStockException("Insufficient stock for product $productId")
         }
+
         val cart = cartRepository.cartByUser(user.id)
             ?: throw ResourceNotFoundException("Cart doesn't exist")
+
         if (!cartRepository.setProductQuantity(cart.id, productId, quantity)) {
             throw ResourceNotFoundException("Product $productId isn't in the cart")
         }
+
         cartRepository.cartByUser(user.id)
             ?: throw ResourceNotFoundException("Cart doesn't exist")
+
     }
 
     suspend fun removeProduct(user: User, productId: Int): Cart = withTransaction {

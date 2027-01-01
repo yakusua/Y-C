@@ -39,6 +39,9 @@ class OrderDAORepository : OrderRepository {
     override suspend fun addOrder(order: Order, user: User): Order {
             val userDao = UserDAO.findById(user.id)
                 ?: throw ResourceNotFoundException("Usuario con id ${user.id} no existe")
+            val shippingLocation = requireNotNull(order.shippingLocation) {
+                "Order must include a shipping location"
+            }
 
             val orderDao = OrderDAO.new {
                 this.user = userDao
@@ -55,6 +58,21 @@ class OrderDAORepository : OrderRepository {
                     this.quantity = item.quantity
                     this.subtotal = price * item.quantity.toBigDecimal()
                 }
+            }
+
+            OrderShippingLocationDAO.new {
+                this.order = orderDao
+                recipientName = shippingLocation.recipientName
+                addressLine = shippingLocation.addressLine
+                neighborhood = shippingLocation.neighborhood
+                city = shippingLocation.city
+                department = shippingLocation.department
+                postalCode = shippingLocation.postalCode
+                referenceNotes = shippingLocation.referenceNotes
+                latitude = shippingLocation.latitude
+                longitude = shippingLocation.longitude
+                placeId = shippingLocation.placeId
+                locationAccuracyM = shippingLocation.locationAccuracyM
             }
 
             return daoToModel(orderDao)

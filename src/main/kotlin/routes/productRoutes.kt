@@ -152,11 +152,14 @@ fun Route.productRoutes(
                     call.respond(HttpStatusCode.Forbidden, mapOf("error" to "Not allowed"))
                     return@delete
                 }
+
                 val id = call.parameters["id"]?.toIntOrNull()
+
                 if (id == null) {
                     call.respond(HttpStatusCode.BadRequest)
                     return@delete
                 }
+
                 val product = withTransaction { productsRepository.productById(id) }
 
                 if (product == null) {
@@ -167,8 +170,10 @@ fun Route.productRoutes(
                 if (productService.deleteProduct(product)) {
 
                     call.respond(HttpStatusCode.NoContent)
+
                 } else {
                     call.respond(HttpStatusCode.NotFound)
+
                 }
 
             }

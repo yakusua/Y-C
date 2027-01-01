@@ -4,6 +4,7 @@ import com.example.db.withTransaction
 import com.example.model.Order
 import com.example.model.OrderItemRequest
 import com.example.model.OrderRequest
+import com.example.model.ShippingLocationRequest
 import com.example.repository.OrderDAORepository
 import com.example.repository.ProductDAORepository
 import io.ktor.client.call.body
@@ -82,7 +83,12 @@ class OrderRoutesTest {
         val response = client.post("/orders") {
             contentType(ContentType.Application.Json)
             header(HttpHeaders.Authorization, "Bearer $token")
-            setBody(OrderRequest(listOf(OrderItemRequest(productId = product.id, quantity = 2))))
+            setBody(
+                OrderRequest(
+                    items = listOf(OrderItemRequest(productId = product.id, quantity = 2)),
+                    shippingLocation = testShippingLocation(),
+                )
+            )
         }
 
         assertEquals(HttpStatusCode.Created, response.status)
@@ -94,6 +100,10 @@ class OrderRoutesTest {
             .single { order -> order.orderItems.any { it.product.id == product.id } }
         assertEquals(51.0, createdOrder.total)
         assertEquals(2, createdOrder.orderItems.single { it.product.id == product.id }.quantity)
+        assertEquals("Camilo", createdOrder.shippingLocation?.recipientName)
+        assertEquals("Calle 10 # 20-30", createdOrder.shippingLocation?.addressLine)
+        assertEquals(4.711, createdOrder.shippingLocation?.latitude)
+        assertEquals("google-place-id", createdOrder.shippingLocation?.placeId)
 
         val persistedProduct = withTransaction {
             ProductDAORepository().productById(product.id)
@@ -113,7 +123,12 @@ class OrderRoutesTest {
         val response = defaultClient().post("/orders") {
             contentType(ContentType.Application.Json)
             header(HttpHeaders.Authorization, "Bearer $token")
-            setBody(OrderRequest(listOf(OrderItemRequest(productId = product.id, quantity = 9))))
+            setBody(
+                OrderRequest(
+                    items = listOf(OrderItemRequest(productId = product.id, quantity = 9)),
+                    shippingLocation = testShippingLocation(),
+                )
+            )
         }
 
         assertEquals(HttpStatusCode.Conflict, response.status)
@@ -122,6 +137,53 @@ class OrderRoutesTest {
         }
         assertEquals(8, persistedProduct?.stock)
         assertEquals(1, withTransaction { OrderDAORepository().allOrders().size })
+    }
+
+    @Test
+    fun postOrderRejectsUnpairedCoordinates() = testApplication {
+        startTestApp()
+        val token = getJWTToken("camilo@mail.com")
+        val product = withTransaction { ProductDAORepository().productByTitle("Available jeans") }
+        assertNotNull(product)
+
+        val response = defaultClient().post("/orders") {
+            contentType(ContentType.Application.Json)
+            header(HttpHeaders.Authorization, "Bearer $token")
+            setBody(
+                OrderRequest(
+                    items = listOf(OrderItemRequest(productId = product.id, quantity = 1)),
+                    shippingLocation = testShippingLocation().copy(longitude = null),
+                )
+            )
+        }
+
+        assertEquals(HttpStatusCode.BadRequest, response.status)
+        assertEquals(8, withTransaction { ProductDAORepository().productById(product.id)?.stock })
+    }
+
+    @Test
+    fun postOrderAllowsOverridingRecipientName() = testApplication {
+        startTestApp()
+        val token = getJWTToken("camilo@mail.com")
+        val product = withTransaction { ProductDAORepository().productByTitle("Available jeans") }
+        assertNotNull(product)
+
+        val response = defaultClient().post("/orders") {
+            contentType(ContentType.Application.Json)
+            header(HttpHeaders.Authorization, "Bearer $token")
+            setBody(
+                OrderRequest(
+                    items = listOf(OrderItemRequest(productId = product.id, quantity = 1)),
+                    shippingLocation = testShippingLocation().copy(recipientName = "Maria"),
+                )
+            )
+        }
+        assertEquals(HttpStatusCode.Created, response.status)
+        val orders = defaultClient().get("/orders") {
+            header(HttpHeaders.Authorization, "Bearer $token")
+        }.body<List<Order>>()
+        val order = orders.single { it.orderItems.any { item -> item.product.id == product.id } }
+        assertEquals("Maria", order.shippingLocation?.recipientName)
     }
 
     @Test
@@ -157,3 +219,14 @@ class OrderRoutesTest {
 
     //importante, test de negocio pendiente: confirmar si se debe rechazar un pedido sin items.
 }
+
+private fun testShippingLocation() = ShippingLocationRequest(
+    addressLine = "Calle 10 # 20-30",
+    neighborhood = "La Candelaria",
+    city = "Bogota",
+    department = "Cundinamarca",
+    latitude = 4.711,
+    longitude = -74.0721,
+    placeId = "google-place-id",
+    locationAccuracyM = 12.5,
+)

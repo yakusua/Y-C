@@ -22,6 +22,7 @@ class OrderService(
         user: User
     ): Order = withTransaction {
 
+        val shippingLocation = orderRequest.shippingLocation.toShippingLocation(user.name)
         val orderItems = mutableListOf<OrderItem>()
         var total = 0.0
         val quantitiesByProduct = mutableMapOf<Int, Int>()
@@ -60,15 +61,19 @@ class OrderService(
             orderItems = orderItems,
             total = total,
             createdAt = Clock.System.now(),
+            shippingLocation = shippingLocation,
         )
 
         orderRepository.addOrder(order, user)
-
-        order
     }
 
-    suspend fun addOrder(orderItemRequest: OrderItemRequest, user: User): Order = withTransaction {
+    suspend fun addOrder(
+        orderItemRequest: OrderItemRequest,
+        shippingLocationRequest: ShippingLocationRequest,
+        user: User
+    ): Order = withTransaction {
 
+        val shippingLocation = shippingLocationRequest.toShippingLocation(user.name)
         var total = 0.0
 
         userRepository.userByMail(user.mail)
@@ -104,11 +109,10 @@ class OrderService(
             orderItems = listOf(OrderItem(product = product, quantity = quantity, subtotal = product.price * quantity)),
             total = total,
             createdAt = Clock.System.now(),
+            shippingLocation = shippingLocation,
         )
 
         orderRepository.addOrder(order, user)
-
-        order
     }
 
     suspend fun deleteOrder(orderId: Int): Boolean  {
@@ -133,4 +137,37 @@ class OrderService(
         return true
     }
 
+}
+
+private fun ShippingLocationRequest.toShippingLocation(defaultRecipientName: String): ShippingLocation {
+    val resolvedRecipientName = recipientName?.trim()?.takeIf(String::isNotEmpty) ?: defaultRecipientName
+    require(resolvedRecipientName.length <= 100) { "Recipient name is too long" }
+    require(addressLine.isNotBlank() && addressLine.length <= 255) { "Invalid address line" }
+    require(neighborhood.isNotBlank() && neighborhood.length <= 100) { "Invalid neighborhood" }
+    require(city.isNotBlank() && city.length <= 100) { "Invalid city" }
+    require(department.isNotBlank() && department.length <= 100) { "Invalid department" }
+    require(postalCode == null || postalCode.length <= 20) { "Postal code is too long" }
+    require(placeId == null || placeId.length <= 255) { "Place id is too long" }
+    require((latitude == null) == (longitude == null)) {
+        "Latitude and longitude must be provided together"
+    }
+    require(latitude == null || latitude in -90.0..90.0) { "Latitude is out of range" }
+    require(longitude == null || longitude in -180.0..180.0) { "Longitude is out of range" }
+    require(locationAccuracyM == null || locationAccuracyM >= 0.0) {
+        "Location accuracy must not be negative"
+    }
+
+    return ShippingLocation(
+        recipientName = resolvedRecipientName,
+        addressLine = addressLine.trim(),
+        neighborhood = neighborhood.trim(),
+        city = city.trim(),
+        department = department.trim(),
+        postalCode = postalCode?.trim()?.takeIf(String::isNotEmpty),
+        referenceNotes = referenceNotes?.trim()?.takeIf(String::isNotEmpty),
+        latitude = latitude,
+        longitude = longitude,
+        placeId = placeId?.trim()?.takeIf(String::isNotEmpty),
+        locationAccuracyM = locationAccuracyM,
+    )
 }

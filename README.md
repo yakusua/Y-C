@@ -46,3 +46,27 @@ usando `multipart/form-data` y el campo `image` (máximo 5 MB). Las imágenes se
 consultan en `GET /products/{id}/image`. El almacenamiento está abstraído por
 `ProductImageStorage`; por defecto usa el sistema de archivos. En Docker Compose,
 el volumen nombrado `product_images` conserva las imágenes entre reinicios.
+
+## Dirección de envío de pedidos
+
+`POST /orders` requiere `items` y una `shippingLocation`. El nombre del
+destinatario es opcional; si se omite, se usa el nombre del usuario autenticado.
+La dirección, barrio, ciudad y departamento son obligatorios. El backend guarda
+las coordenadas del pin de Google Maps, el `place_id` opcional y la precisión
+GPS opcional; la selección/autocompletado de lugares se realiza en el cliente.
+Latitud y longitud deben enviarse juntas.
+
+```json
+{
+  "items": [{ "productId": 12, "quantity": 1 }],
+  "shippingLocation": {
+    "address_line": "Calle 10 # 20-30",
+    "neighborhood": "La Candelaria",
+    "city": "Bogotá",
+    "department": "Cundinamarca",
+    "latitude": 4.711,
+    "longitude": -74.0721,
+    "place_id": "ChIJ..."
+  }
+}
+```

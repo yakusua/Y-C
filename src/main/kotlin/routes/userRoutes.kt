@@ -18,21 +18,27 @@ fun Route.userRoutes(usersRepository: UserRepository, deleteUserUseCase: DeleteU
                     call.respond(HttpStatusCode.Forbidden, mapOf("error" to "Not allowed"))
                     return@get
                 }
+
                 val users = withTransaction { usersRepository.allUsers() }
+
                 call.respond(users.map { it.toResponse() })
             }
             get("/{mail}") {
+
                 if (!call.requireAdmin()) {
                     call.respond(HttpStatusCode.Forbidden, mapOf("error" to "Not allowed"))
                     return@get
                 }
 
                 val mail = call.parameters["mail"]
+
                 if (mail.isNullOrBlank()) {
                     call.respond(HttpStatusCode.BadRequest)
                     return@get
                 }
+
                 val user = withTransaction { usersRepository.userByMail(mail) }
+
                 if (user == null) {
                     call.respond(HttpStatusCode.NotFound)
                 } else {

@@ -94,6 +94,38 @@ class OrderDAO(id: EntityID<Int>) : IntEntity(id) {
     var createdAt by OrdersTable.createdAt
 }
 
+object OrderShippingLocationsTable : IntIdTable("order_shipping_locations") {
+    val order = reference("order_id", OrdersTable, onDelete = ReferenceOption.CASCADE).uniqueIndex()
+    val recipientName = varchar("recipient_name", 100)
+    val addressLine = varchar("address_line", 255)
+    val neighborhood = varchar("neighborhood", 100)
+    val city = varchar("city", 100)
+    val department = varchar("department", 100)
+    val postalCode = varchar("postal_code", 20).nullable()
+    val referenceNotes = text("reference_notes").nullable()
+    val latitude = double("latitude").nullable()
+    val longitude = double("longitude").nullable()
+    val placeId = varchar("place_id", 255).nullable()
+    val locationAccuracyM = double("location_accuracy_m").nullable()
+}
+
+class OrderShippingLocationDAO(id: EntityID<Int>) : IntEntity(id) {
+    companion object : IntEntityClass<OrderShippingLocationDAO>(OrderShippingLocationsTable)
+
+    var order by OrderDAO referencedOn OrderShippingLocationsTable.order
+    var recipientName by OrderShippingLocationsTable.recipientName
+    var addressLine by OrderShippingLocationsTable.addressLine
+    var neighborhood by OrderShippingLocationsTable.neighborhood
+    var city by OrderShippingLocationsTable.city
+    var department by OrderShippingLocationsTable.department
+    var postalCode by OrderShippingLocationsTable.postalCode
+    var referenceNotes by OrderShippingLocationsTable.referenceNotes
+    var latitude by OrderShippingLocationsTable.latitude
+    var longitude by OrderShippingLocationsTable.longitude
+    var placeId by OrderShippingLocationsTable.placeId
+    var locationAccuracyM by OrderShippingLocationsTable.locationAccuracyM
+}
+
 
 // Tabla OrderItems
 object OrderItemsTable : IntIdTable("order_items") {
