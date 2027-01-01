@@ -7,6 +7,7 @@ import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.jdbc.deleteWhere
 
 class UserDaoRepository : UserRepository {
+
     override suspend fun allUsers(): List<User> {
         return UserDAO.all().map(::daoToModel)
     }

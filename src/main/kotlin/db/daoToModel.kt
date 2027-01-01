@@ -14,9 +14,8 @@ suspend fun <T> withTransaction(block: suspend JdbcTransaction.() -> T): T = wit
     inTopLevelSuspendTransaction { block() }
 }
 
-// =======================
+
 // Users
-// =======================
 fun daoToModel(dao: UserDAO) = User(
     dao.id.value,
     dao.name,
@@ -25,9 +24,7 @@ fun daoToModel(dao: UserDAO) = User(
     dao.password
 )
 
-// =======================
 // Admins
-// =======================
 fun daoToModel(dao: AdminDAO) = Admin(
     dao.id.value,
     dao.name,
@@ -37,9 +34,7 @@ fun daoToModel(dao: AdminDAO) = Admin(
     dao.password
 )
 
-// =======================
 // Orders
-// =======================
 fun daoToModel(dao: OrderDAO) = Order(
     id = dao.id.value,
     orderItems = orderItems(dao),
@@ -60,9 +55,8 @@ private fun orderItems(dao: OrderDAO): List<OrderItem> =
             )
         }
 
-// =======================
+
 // Carts
-// =======================
 fun daoToModel(dao: CartDAO): Cart = Cart(
     id = dao.id.value,
     user = UserResponse(
@@ -80,9 +74,7 @@ fun daoToModel(dao: CartDAO): Cart = Cart(
         },
 )
 
-// =======================
 // Products
-// =======================
 fun daoToModel(dao: ProductDAO) = Product(
     id = dao.id.value,
     title = dao.title,

@@ -9,6 +9,7 @@ import org.jetbrains.exposed.v1.jdbc.deleteWhere
 import org.jetbrains.exposed.v1.jdbc.update
 
 class ProductDAORepository : ProductsRepository {
+
     override suspend fun allProducts(): List<Product> {
         return ProductDAO.all().map { daoToModel(it) }
     }

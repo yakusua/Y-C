@@ -8,6 +8,7 @@ import com.example.repository.ProductsRepository
 
 class ProductService(
     private val productsRepository: ProductsRepository,
+    private val productImageService: ProductImageService,
     private val orderRepository: OrderRepository,
 ) {
     suspend fun addProduct(product: Product) {
@@ -21,11 +22,14 @@ class ProductService(
     }
 
     suspend fun deleteProduct(product: Product): Boolean = withTransaction {
+        val imageLocations = productImageService.imageLocationsForProduct(product.id)
         orderRepository.allOrders().forEach { order ->
             if (order.orderItems.any { it.product.id == product.id }) {
                 throw ValidationException("Product ${product.id} is already in use, please use the protocol")
             }
         }
+
+        imageLocations.forEach { productImageService.deleteStoredImage(it) }
         productsRepository.removeProduct(product.id)
     }
 

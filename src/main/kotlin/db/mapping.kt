@@ -7,6 +7,7 @@ import org.jetbrains.exposed.v1.dao.IntEntity
 import org.jetbrains.exposed.v1.dao.IntEntityClass
 import org.jetbrains.exposed.v1.javatime.timestampWithTimeZone
 
+// Tabla Users
 object UsersTable : IntIdTable("users") {
     val name = varchar("name", 100)
     val mail = varchar("mail", 150).uniqueIndex()
@@ -23,9 +24,7 @@ class UserDAO(id: EntityID<Int>) : IntEntity(id) {
     var password by UsersTable.password
 }
 
-// =======================
 // Tabla Admins
-// =======================
 object AdminsTable : IntIdTable("admins") {
     val name = varchar("name", 100)
     val mail = varchar("mail", 150).uniqueIndex()
@@ -44,9 +43,7 @@ class AdminDAO(id: EntityID<Int>) : IntEntity(id) {
     var password by AdminsTable.password
 }
 
-// =======================
-// Tabla Products (padre)
-// =======================
+// Tabla Products
 object ProductsTable : IntIdTable("products") {
     val title = varchar("title", 100)
     val description = text("description").nullable()
@@ -81,9 +78,7 @@ class ProductImageDAO(id: EntityID<Int>) : IntEntity(id) {
     var position by ProductImagesTable.position
 }
 
-// =======================
 // Tabla Orders
-// =======================
 object OrdersTable : IntIdTable("orders") {
     val user = reference("user_id", UsersTable, onDelete = ReferenceOption.CASCADE)
     val total = decimal("total", 10, 2)
@@ -99,9 +94,8 @@ class OrderDAO(id: EntityID<Int>) : IntEntity(id) {
     var createdAt by OrdersTable.createdAt
 }
 
-// =======================
+
 // Tabla OrderItems
-// =======================
 object OrderItemsTable : IntIdTable("order_items") {
     val order = reference("order_id", OrdersTable, onDelete = ReferenceOption.CASCADE)
     val product = reference("product_id", ProductsTable)
@@ -118,9 +112,8 @@ class OrderItemDAO(id: EntityID<Int>) : IntEntity(id) {
     var subtotal by OrderItemsTable.subtotal
 }
 
-// =======================
+
 // Tabla Carts
-// =======================
 object CartsTable : IntIdTable("carts") {
     val user = reference("user_id", UsersTable, onDelete = ReferenceOption.CASCADE)
 
@@ -132,9 +125,8 @@ class CartDAO(id: EntityID<Int>) : IntEntity(id) {
     var user by UserDAO referencedOn CartsTable.user
 }
 
-// =======================
+
 // Tabla CartItems
-// =======================
 object CartItemsTable : IntIdTable("cart_items") {
     val cart = reference("cart_id", CartsTable, onDelete = ReferenceOption.CASCADE)
     val product = reference("product_id", ProductsTable)

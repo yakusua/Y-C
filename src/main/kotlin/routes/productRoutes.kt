@@ -13,6 +13,9 @@ import io.ktor.server.response.*
 import io.ktor.server.routing.*
 import io.ktor.http.content.*
 import com.example.ValidationException
+import io.ktor.util.cio.toByteArray
+import io.ktor.utils.io.readRemaining
+import io.ktor.utils.io.toByteArray
 
 private const val MAX_PRODUCT_IMAGE_SIZE = 5 * 1024 * 1024
 
@@ -109,7 +112,9 @@ fun Route.productRoutes(
                 call.receiveMultipart(formFieldLimit = MAX_PRODUCT_IMAGE_SIZE.toLong()).forEachPart { part ->
                     try {
                         if (part is PartData.FileItem) {
-                            val image = part.streamProvider().use { it.readNBytes(MAX_PRODUCT_IMAGE_SIZE + 1) }
+                            val image = part.provider()
+                                .toByteArray( limit = MAX_PRODUCT_IMAGE_SIZE + 1 )
+
                             if (image.size > MAX_PRODUCT_IMAGE_SIZE) {
                                 throw ValidationException("Image must not exceed 5 MB")
                             }
@@ -120,7 +125,7 @@ fun Route.productRoutes(
                             )
                         }
                     } finally {
-                        part.dispose()
+                        part.release()
                     }
                 }
                 productImageService.upload(id, uploads)
@@ -159,9 +164,8 @@ fun Route.productRoutes(
                     return@delete
                 }
 
-                val imageLocations = productImageService.imageLocationsForProduct(id)
                 if (productService.deleteProduct(product)) {
-                    imageLocations.forEach { productImageService.deleteStoredImage(it) }
+
                     call.respond(HttpStatusCode.NoContent)
                 } else {
                     call.respond(HttpStatusCode.NotFound)

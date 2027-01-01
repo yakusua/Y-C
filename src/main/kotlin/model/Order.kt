@@ -7,7 +7,7 @@ import kotlin.time.Instant
 @Serializable
 data class Order(
     val id: Int,
-    val orderItems: List<OrderItem>, // antes products : List<Products>
+    val orderItems: List<OrderItem>,
     val total: Double,
     val createdAt: Instant,
 )
